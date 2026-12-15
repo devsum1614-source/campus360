@@ -94,6 +94,11 @@
     const sb = getClient();
     if (!sb) return null;
 
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || !session.user) {
+      throw new Error('Admin session expired or not signed in. Please log in via campus360-login.html?role=admin first.');
+    }
+
     // Secondary non-persisting client prevents overwriting Admin's active session
     const tempClient = global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: false }

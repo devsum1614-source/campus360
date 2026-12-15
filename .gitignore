@@ -1,0 +1,11 @@
+# Local SQLite databases & uploaded test files (keep private)
+*.db
+*.sqlite3
+uploads/
+
+# Python / OS / Editor artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

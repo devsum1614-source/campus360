@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | CAMPUS360 – Karavali Group of Colleges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Light Mode — Exact Login, Student & Lecturer Portal Sky-Blue & White Apple Liquid Glass Theme */
+    :root,
+    [data-theme="light"] {
+      --accent: #0284c7;
+      --accent-end: #38bdf8;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --glow: rgba(14, 165, 233, 0.30);
+
+      --bg-page:
+        radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(56, 189, 248, 0.35) 0%, transparent 48%),
+        linear-gradient(155deg, #f8fcff 0%, #e6f5ff 48%, #d6effe 100%);
+      --banner-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 249, 255, 0.80) 100%);
+      --banner-border: rgba(14, 165, 233, 0.22);
+      --banner-shadow: 0 6px 24px rgba(2, 132, 199, 0.09);
+
+      --ink-900: #0c2340;
+      --ink-700: #2b4566;
+      --ink-500: #5a7494;
+      --sky-accent-text: #0369a1;
+
+      --card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.90) 0%, rgba(240, 249, 255, 0.78) 100%);
+      --card-border: rgba(255, 255, 255, 0.96);
+      --card-shadow:
+        0 20px 48px rgba(2, 132, 199, 0.13),
+        0 4px 14px rgba(12, 35, 64, 0.05),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+
+      --sub-bg: rgba(255, 255, 255, 0.78);
+      --sub-border: rgba(14, 165, 233, 0.18);
+
+      --drawer-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 246, 255, 0.94) 100%);
+      --drawer-border: rgba(14, 165, 233, 0.24);
+      --drawer-shadow: 16px 0 48px rgba(2, 132, 199, 0.18);
+      --backdrop-bg: rgba(12, 35, 64, 0.30);
+
+      --track-bg: rgba(255, 255, 255, 0.74);
+      --track-border: rgba(14, 165, 233, 0.24);
+      --pill-active-bg: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      --pill-active-text: #ffffff;
+
+      --input-bg: rgba(255, 255, 255, 0.92);
+      --input-focus-bg: #ffffff;
+      --input-border: rgba(14, 165, 233, 0.26);
+
+      --divider: rgba(14, 165, 233, 0.16);
+      --footer-bg: rgba(255, 255, 255, 0.70);
+      --ctrl-btn-bg: rgba(224, 242, 254, 0.82);
+      --ctrl-btn-border: rgba(14, 165, 233, 0.28);
+      --ctrl-btn-color: #0369a1;
+      --badge-green-bg: rgba(22, 163, 74, 0.12);
+      --badge-green-text: #15803d;
+      --badge-amber-bg: rgba(217, 119, 6, 0.13);
+      --badge-amber-text: #b45309;
+      --badge-red-bg: rgba(220, 38, 38, 0.12);
+      --badge-red-text: #b91c1c;
+      --badge-blue-bg: rgba(37, 99, 235, 0.12);
+      --badge-blue-text: #1d4ed8;
+    }
+
+    /* Dark Mode — Exact Login, Student & Lecturer Portal Midnight Sky-Blue Apple Liquid Glass Theme */
+    [data-theme="dark"] {
+      --accent: #38bdf8;
+      --accent-end: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --glow: rgba(14, 165, 233, 0.36);
+
+      --bg-page:
+        radial-gradient(circle at 14% 18%, rgba(14, 165, 233, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 86% 80%, rgba(37, 99, 235, 0.22) 0%, transparent 48%),
+        linear-gradient(155deg, #050b16 0%, #091529 50%, #0c1f3c 100%);
+      --banner-bg: linear-gradient(180deg, rgba(9, 20, 38, 0.90) 0%, rgba(12, 27, 51, 0.80) 100%);
+      --banner-border: rgba(56, 189, 248, 0.22);
+      --banner-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+      --ink-900: #f0f9ff;
+      --ink-700: #c7dff5;
+      --ink-500: #8cb0d4;
+      --sky-accent-text: #7dd3fc;
+
+      --card-bg: linear-gradient(165deg, rgba(16, 34, 64, 0.84) 0%, rgba(10, 22, 43, 0.78) 100%);
+      --card-border: rgba(125, 211, 252, 0.22);
+      --card-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.52),
+        0 4px 16px rgba(2, 132, 199, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+
+      --sub-bg: rgba(9, 22, 44, 0.66);
+      --sub-border: rgba(125, 211, 252, 0.18);
+
+      --drawer-bg: linear-gradient(165deg, rgba(9, 21, 41, 0.96) 0%, rgba(12, 28, 54, 0.94) 100%);
+      --drawer-border: rgba(56, 189, 248, 0.24);
+      --drawer-shadow: 18px 0 54px rgba(0, 0, 0, 0.65);
+      --backdrop-bg: rgba(2, 8, 18, 0.64);
+
+      --track-bg: rgba(11, 25, 48, 0.78);
+      --track-border: rgba(125, 211, 252, 0.22);
+      --pill-active-bg: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      --pill-active-text: #ffffff;
+
+      --input-bg: rgba(7, 17, 34, 0.74);
+      --input-focus-bg: rgba(9, 22, 44, 0.94);
+      --input-border: rgba(125, 211, 252, 0.24);
+
+      --divider: rgba(125, 211, 252, 0.16);
+      --footer-bg: rgba(7, 16, 32, 0.74);
+      --ctrl-btn-bg: rgba(15, 34, 64, 0.86);
+      --ctrl-btn-border: rgba(56, 189, 248, 0.34);
+      --ctrl-btn-color: #7dd3fc;
+      --badge-green-bg: rgba(34, 197, 94, 0.18);
+      --badge-green-text: #86efac;
+      --badge-amber-bg: rgba(245, 158, 11, 0.20);
+      --badge-amber-text: #fcd34d;
+      --badge-red-bg: rgba(239, 68, 68, 0.20);
+      --badge-red-text: #fca5a5;
+      --badge-blue-bg: rgba(96, 165, 250, 0.20);
+      --badge-blue-text: #93c5fd;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+      color: var(--ink-900);
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    /* Sticky Frosted Institutional Header */
+    .top-banner {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      width: 100%;
+      background: var(--banner-bg);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1.5px solid var(--banner-border);
+      box-shadow: var(--banner-shadow);
+    }
+
+    .top-banner-inner {
+      position: relative;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 94px;
+    }
+
+    .header-left {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-right {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-ctrl {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--ctrl-btn-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--ctrl-btn-border);
+      color: var(--ctrl-btn-color);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .header-ctrl:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.22);
+    }
+
+    .header-ctrl svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      border: 2px solid #ffffff;
+    }
+
+    .notif-badge.hidden { display: none; }
+    .icon-sun { display: none; }
+    .icon-moon { display: inline-block; }
+    [data-theme="dark"] .icon-sun { display: inline-block; }
+    [data-theme="dark"] .icon-moon { display: none; }
+
+    .logo-blend-wrap {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      max-width: min(46vw, 460px);
+    }
+
+    .college-logo-banner {
+      grid-area: 1 / 1;
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 82px;
+      object-fit: contain;
+      transition: opacity 0.35s ease;
+    }
+
+    .logo-light { opacity: 1; }
+    .logo-dark { opacity: 0; pointer-events: none; }
+    [data-theme="dark"] .logo-light { opacity: 0; pointer-events: none; }
+    [data-theme="dark"] .logo-dark { opacity: 1; pointer-events: auto; }
+
+    /* TOP Quick-Access Navigation Bar */
+    .top-nav-strip {
+      position: sticky;
+      top: 95px;
+      z-index: 30;
+      width: 100%;
+      padding: 10px 20px;
+      background: var(--banner-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .tabs-bar {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      border: 1px solid var(--track-border);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8.5px 15px;
+      font-size: 12.4px;
+      font-weight: 600;
+      color: var(--ink-500);
+      cursor: pointer;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.22s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink-900); background: var(--accent-soft); }
+
+    .tab-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      box-shadow: 0 6px 16px var(--glow);
+    }
+
+    /* Notifications Dropdown */
+    .notif-popover {
+      position: fixed;
+      top: 84px;
+      right: 24px;
+      z-index: 55;
+      width: min(370px, calc(100vw - 32px));
+      max-height: 440px;
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--drawer-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      border: 1.5px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px) scale(0.97);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+
+    .notif-popover.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+    .notif-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--divider); }
+    .notif-head h3 { font-size: 14px; font-weight: 700; color: var(--ink-900); }
+    .notif-item { padding: 10px 12px; border-radius: 13px; background: var(--sub-bg); border: 1px solid var(--sub-border); margin-bottom: 8px; font-size: 12.5px; line-height: 1.45; cursor: pointer; }
+    .notif-item.unread { border-color: var(--accent); background: var(--accent-soft); }
+    .notif-item strong { display: block; color: var(--ink-900); margin-bottom: 2px; }
+    .notif-item span { font-size: 11px; color: var(--ink-500); }
+
+    /* Left Hamburger Slide-Out Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: var(--backdrop-bg);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 50;
+      width: min(320px, 86vw);
+      background: var(--drawer-bg);
+      backdrop-filter: blur(32px) saturate(180%);
+      border-right: 1.5px solid var(--drawer-border);
+      box-shadow: var(--drawer-shadow);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      transform: translateX(-105%);
+      visibility: hidden;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
+    }
+
+    .nav-drawer.open { transform: translateX(0); visibility: visible; }
+    .drawer-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--divider); }
+    .drawer-badge { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 5px 11px; border-radius: 999px; }
+    .close-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid var(--ctrl-btn-border); background: var(--ctrl-btn-bg); color: var(--ctrl-btn-color); display: grid; place-items: center; cursor: pointer; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9.5px 12px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--ink-700); font-size: 13px; font-weight: 600; text-decoration: none; text-align: left; cursor: pointer; transition: all 0.2s ease; }
+    .nav-item:hover, .nav-item.active { background: var(--accent-soft); border-color: var(--sub-border); color: var(--accent); }
+    .drawer-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--divider); display: flex; flex-direction: column; gap: 5px; }
+
+    /* Main Content Container */
+    .dashboard-main {
+      flex: 1;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1.5px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: var(--card-shadow);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.28s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Profile Hero */
+    .profile-hero-big {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .profile-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1.5px solid var(--divider);
+    }
+
+    .profile-identity-big {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .avatar-ring-big {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-end) 100%);
+      box-shadow: 0 14px 32px var(--glow);
+      flex-shrink: 0;
+    }
+
+    .avatar-inner-big {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 800;
+      border: 4px solid rgba(255, 255, 255, 0.94);
+    }
+
+    .online-dot-big {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 3.5px solid #ffffff;
+    }
+
+    .profile-headline h1 {
+      font-size: clamp(1.6rem, 2.7vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-900);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .profile-headline .hero-usn { margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--sky-accent-text); }
+    .profile-headline .hero-dept { margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--ink-700); }
+    .profile-headline .hero-bio { margin-top: 8px; font-size: 13.5px; color: var(--ink-500); line-height: 1.55; max-width: 660px; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .profile-info-big-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .profile-stat-box {
+      padding: 15px 18px;
+      border-radius: 18px;
+      background: var(--sub-bg);
+      border: 1px solid var(--sub-border);
+    }
+
+    .profile-stat-box .p-label { font-size: 11.2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-500); margin-bottom: 5px; }
+    .profile-stat-box .p-val { font-size: 15px; font-weight: 700; color: var(--ink-900); word-break: break-word; }
+    .profile-stat-box .p-num { font-size: 26px; font-weight: 800; color: var(--accent); line-height: 1.15; }
+    .profile-stat-box .p-sub { font-size: 11.8px; color: var(--ink-500); margin-top: 4px; }
+
+    /* Quick Actions Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .quick-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--sub-bg);
+      border: 1px solid var(--sub-border);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .quick-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.12);
+    }
+
+    .quick-tile .qt-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .quick-tile strong { font-size: 14px; font-weight: 700; color: var(--ink-900); }
+    .quick-tile span { font-size: 12.2px; color: var(--ink-500); line-height: 1.4; }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-end) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 20px var(--glow);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--ctrl-btn-border);
+      background: var(--ctrl-btn-bg);
+      color: var(--ctrl-btn-color);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-glass:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(2, 132, 199, 0.16); }
+
+    .btn-danger-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6.5px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      background: var(--badge-red-bg);
+      color: var(--badge-red-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-danger-soft:hover { transform: translateY(-1px); }
+
+    .btn-sm { padding: 6.5px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* Shared Layouts & Cards */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    .two-col-asym { display: grid; grid-template-columns: minmax(310px, 0.92fr) minmax(0, 1.38fr); gap: 18px; align-items: start; }
+    .section-card { padding: 24px 26px; border-radius: 24px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .section-title h2 { font-size: 16.5px; font-weight: 700; color: var(--ink-900); }
+
+    .mini-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+    .pill-ok { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--badge-green-bg); color: var(--badge-green-text); white-space: nowrap; }
+    .pill-warn { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--badge-amber-bg); color: var(--badge-amber-text); white-space: nowrap; }
+    .pill-red { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--badge-red-bg); color: var(--badge-red-text); white-space: nowrap; }
+    .pill-blue { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--badge-blue-bg); color: var(--badge-blue-text); white-space: nowrap; }
+
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--sub-bg);
+      border: 1px solid var(--sub-border);
+      flex-wrap: wrap;
+    }
+
+    .list-row-main { flex: 1; min-width: 200px; }
+    .list-row h3 { font-size: 13.8px; font-weight: 700; color: var(--ink-900); margin-bottom: 3px; }
+    .list-row p { font-size: 12.4px; color: var(--ink-500); line-height: 1.48; }
+
+    .empty-state {
+      padding: 28px 20px;
+      border-radius: 18px;
+      background: var(--sub-bg);
+      border: 1.5px dashed var(--sub-border);
+      text-align: center;
+      color: var(--ink-500);
+      font-size: 13.2px;
+      line-height: 1.55;
+    }
+    .empty-state strong { display: block; color: var(--ink-700); font-size: 14px; margin-bottom: 4px; }
+
+    .info-banner {
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--sub-border);
+      font-size: 12.6px;
+      color: var(--ink-700);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-toolbar .grow { flex: 1 1 220px; }
+    .filter-toolbar .compact { flex: 0 1 160px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--divider); vertical-align: middle; }
+    th { font-size: 11.2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-500); white-space: nowrap; }
+    td { color: var(--ink-900); font-weight: 500; }
+
+    .glass-input, .glass-select, .glass-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      color: var(--ink-900);
+      font-size: 13.2px;
+      outline: none;
+    }
+
+    .glass-input:focus, .glass-select:focus, .glass-textarea:focus {
+      background: var(--input-focus-bg);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-field { margin-bottom: 13px; }
+    .form-field label { display: block; font-size: 12.2px; font-weight: 600; color: var(--ink-700); margin-bottom: 5px; }
+    .form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .inline-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .timeline-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--sub-bg); border: 1px solid var(--sub-border); }
+    .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); margin-top: 5px; flex-shrink: 0; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop-bg);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-overlay.open { opacity: 1; visibility: visible; }
+    .modal-card { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 24px 26px; border-radius: 26px; background: var(--drawer-bg); border: 1.5px solid var(--card-border); box-shadow: var(--card-shadow); }
+    .modal-card.modal-lg { max-width: 780px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--divider); }
+    .modal-head h2 { font-size: 17px; font-weight: 700; color: var(--ink-900); }
+    .modal-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .id-card-frame { border-radius: 20px; overflow: hidden; border: 1.5px solid var(--banner-border); background: var(--card-bg); }
+    .id-card-top { padding: 14px 18px; background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); color: #ffffff; text-align: center; }
+    .id-card-top h3 { font-size: 15px; font-weight: 800; }
+    .id-card-top p { font-size: 11px; opacity: 0.92; margin-top: 2px; }
+    .id-card-body { padding: 20px; display: flex; align-items: center; gap: 16px; }
+    .id-card-body .avatar-ring-big { width: 72px; height: 72px; }
+    .id-card-body .avatar-inner-big { font-size: 22px; }
+    .id-barcode { margin-top: 12px; height: 28px; border-radius: 6px; background: repeating-linear-gradient(90deg, var(--ink-900) 0 2px, transparent 2px 5px, var(--ink-900) 5px 8px, transparent 8px 10px); opacity: 0.72; }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 54px;
+      z-index: 80;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-end) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px var(--glow);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    .page-footer {
+      text-align: center;
+      padding: 13px 20px;
+      font-size: 12px;
+      color: var(--ink-500);
+      background: var(--footer-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--divider);
+    }
+
+    .page-footer strong { color: var(--ink-700); }
+
+    @media (max-width: 980px) {
+      .profile-info-big-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .two-col-asym { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .top-banner-inner { justify-content: space-between; padding: 10px 14px; min-height: 74px; }
+      .top-nav-strip { top: 75px; padding: 8px 12px; }
+      .header-left, .header-right { position: static; transform: none; }
+      .ctrl-label { display: none; }
+      .logo-blend-wrap { max-width: 44vw; }
+      .college-logo-banner { max-height: 54px; }
+      .profile-hero-big { padding: 22px 18px; }
+      .section-card { padding: 18px 16px; }
+      .form-row-2, .form-row-3, .quick-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .profile-info-big-grid, .kpi-grid { grid-template-columns: 1fr; }
+      .avatar-ring-big { width: 84px; height: 84px; }
+      .avatar-inner-big { font-size: 26px; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+</head>
+<body data-portal-role="admin">
+
+  <!-- 1. Institutional Sticky Header -->
+  <header class="top-banner">
+    <div class="top-banner-inner">
+      <div class="header-left">
+        <button type="button" class="header-ctrl" id="menuToggle" aria-label="Open Admin Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span class="ctrl-label">Menu</span>
+        </button>
+      </div>
+
+      <div class="logo-blend-wrap">
+        <!-- LOGO_LIGHT_IMG -->
+        <!-- LOGO_DARK_IMG -->
+      </div>
+
+      <div class="header-right">
+        <button type="button" class="header-ctrl" id="notifToggle" aria-label="Notifications" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-badge hidden" id="notifBadge">0</span>
+        </button>
+
+        <button type="button" class="header-ctrl" id="themeToggle" aria-label="Switch color theme" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span class="ctrl-label" id="themeLabel">Dark</span>
+        </button>
+
+        <button type="button" class="header-ctrl" id="logoutBtn" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="ctrl-label">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. TOP SECTION NAVIGATION BAR (Same Order as Drawer) -->
+  <nav class="top-nav-strip" aria-label="Admin Portal Navigation">
+    <div class="tabs-bar" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="0">Admin Dashboard</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="1">Accounts</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="2">Departments</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="3">Audit Logs</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="4">AI Grading &amp; Results</button>
+    </div>
+  </nav>
+
+  <!-- Notifications Center Popover -->
+  <div class="notif-popover" id="notifPopover" aria-label="Notifications" aria-hidden="true">
+    <div class="notif-head">
+      <h3>Notifications</h3>
+      <button type="button" class="btn-glass btn-sm" id="markAllReadBtn">Mark all read</button>
+    </div>
+    <div id="notifList"></div>
+  </div>
+
+  <!-- Left Slide-Out Hamburger Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside class="nav-drawer" id="navDrawer" aria-label="Admin Quick Menu" aria-hidden="true">
+    <div class="drawer-top">
+      <span class="drawer-badge">CAMPUS360 • Admin</span>
+      <button type="button" class="close-btn" id="drawerClose" aria-label="Close navigation">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="nav-list">
+      <button type="button" class="nav-item active" data-nav-tab="0">Admin Dashboard</button>
+      <button type="button" class="nav-item" data-nav-tab="1">Accounts</button>
+      <button type="button" class="nav-item" data-nav-tab="2">Departments</button>
+      <button type="button" class="nav-item" data-nav-tab="3">Audit Logs</button>
+      <button type="button" class="nav-item" data-nav-tab="4">AI Grading &amp; Results</button>
+    </nav>
+    <div class="drawer-footer">
+      <button type="button" class="nav-item" id="drawerIdBtn">Digital Admin ID Card</button>
+      <a href="campus360-reset-password.html?role=admin" class="nav-item">Reset Password</a>
+      <button type="button" class="nav-item" id="drawerLogoutBtn">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Department Preset Datalist -->
+  <datalist id="deptPresetList"></datalist>
+
+  <main class="dashboard-main">
+
+    <!-- =================================================================== -->
+    <!-- TAB 0: ADMIN PROFILE & DASHBOARD OVERVIEW                           -->
+    <!-- =================================================================== -->
+    <section class="tab-panel active" id="panel-0">
+      <div class="glass-panel profile-hero-big" aria-label="Admin Profile and Dashboard Overview">
+        <div class="profile-hero-top">
+          <div class="profile-identity-big">
+            <div class="avatar-ring-big">
+              <div class="avatar-inner-big" id="heroInitials">AD</div>
+              <span class="online-dot-big" title="Active Administrator"></span>
+            </div>
+            <div class="profile-headline">
+              <h1>
+                <span id="heroName">Admin Profile</span>
+                <span class="pill-ok">Administrator</span>
+                <span class="mini-badge" id="apiModeBadge">Ready</span>
+              </h1>
+              <div class="hero-usn" id="heroAdminId">Username: — &nbsp;&bull;&nbsp; Role: System Administrator</div>
+              <div class="hero-dept" id="heroDept">Karavali Group of Colleges – G R Education Trust</div>
+              <p class="hero-bio">Manage student, lecturer, and administrator portal accounts, academic departments, HOD assignments, and security audit logs from one unified console.</p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" onclick="openUserModal()">+ Create Account</button>
+            <button type="button" class="btn-glass" id="openIdModalBtn">Digital Admin ID</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="profile-stat-box">
+            <div class="p-label">Students</div>
+            <div class="p-num" id="kpiStudents">0</div>
+            <div class="p-sub">Registered student accounts</div>
+          </div>
+          <div class="profile-stat-box">
+            <div class="p-label">Lecturers</div>
+            <div class="p-num" id="kpiLecturers">0</div>
+            <div class="p-sub">Registered lecturer accounts</div>
+          </div>
+          <div class="profile-stat-box">
+            <div class="p-label">Departments</div>
+            <div class="p-num" id="kpiDepartments">0</div>
+            <div class="p-sub">Academic departments</div>
+          </div>
+          <div class="profile-stat-box">
+            <div class="p-label">Inactive Accounts</div>
+            <div class="p-num" id="kpiInactive">0</div>
+            <div class="p-sub">Currently disabled</div>
+          </div>
+        </div>
+
+        <div class="profile-info-big-grid">
+          <div class="profile-stat-box"><div class="p-label">Administrator Name</div><div class="p-val" id="infoFullName">—</div></div>
+          <div class="profile-stat-box"><div class="p-label">Username</div><div class="p-val" id="infoUsername">—</div></div>
+          <div class="profile-stat-box"><div class="p-label">Official Email</div><div class="p-val" id="infoEmail">—</div></div>
+          <div class="profile-stat-box"><div class="p-label">Access Level</div><div class="p-val">Full Admin Console</div></div>
+          <div class="profile-stat-box"><div class="p-label">Total Accounts</div><div class="p-val" id="infoTotalAccounts">0</div></div>
+          <div class="profile-stat-box"><div class="p-label">Institution</div><div class="p-val">Karavali Group of Colleges</div></div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:20px;">
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>Quick Actions</h2>
+            <span class="mini-badge">Administration</span>
+          </div>
+          <div class="quick-grid">
+            <button type="button" class="quick-tile" onclick="openUserModal()">
+              <span class="qt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              </span>
+              <strong>Create Account</strong>
+              <span>Add a student, lecturer, or admin</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="switchTab(1)">
+              <span class="qt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <strong>Manage Accounts</strong>
+              <span>Search, edit &amp; activate accounts</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="switchTab(2)">
+              <span class="qt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </span>
+              <strong>Departments</strong>
+              <span>Manage branches &amp; HOD names</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="switchTab(3)">
+              <span class="qt-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </span>
+              <strong>Audit Logs</strong>
+              <span>Review administrative activity</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>Recent Activity</h2>
+            <button type="button" class="btn-glass btn-sm" onclick="switchTab(3)">View All</button>
+          </div>
+          <div class="timeline" id="recentAuditList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: USER DIRECTORY & ACCOUNT MANAGEMENT                          -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panel-1">
+      <div class="glass-panel section-card">
+        <div class="section-title">
+          <h2>Account Management</h2>
+          <div class="inline-actions">
+            <span class="mini-badge" id="userCountBadge">0 Accounts</span>
+            <button type="button" class="btn-primary btn-sm" onclick="openUserModal()">+ Create Account</button>
+          </div>
+        </div>
+
+        <div class="info-banner">
+          <span>Create, search, edit, and activate/deactivate <strong>Student</strong>, <strong>Lecturer</strong>, and <strong>Admin</strong> portal accounts.</span>
+        </div>
+
+        <div class="filter-toolbar">
+          <input id="userSearch" class="glass-input grow" placeholder="Search name, username, email, USN or Staff ID..." oninput="renderUsers()">
+          <select id="userRoleFilter" class="glass-select compact" onchange="renderUsers()">
+            <option value="">All Roles</option>
+            <option value="student">Student</option>
+            <option value="lecturer">Lecturer</option>
+            <option value="admin">Admin</option>
+          </select>
+          <select id="userStatusFilter" class="glass-select compact" onchange="renderUsers()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <button type="button" class="btn-glass" onclick="resetUserFilters()">Reset</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name / ID</th>
+                <th>Username / Email</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ACADEMIC DEPARTMENTS & HOD MANAGEMENT                        -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panel-2">
+      <div class="two-col-asym">
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>Add Department</h2>
+            <span class="mini-badge">Academic Setup</span>
+          </div>
+
+          <form id="deptForm">
+            <div class="form-field">
+              <label for="deptName">Department Name *</label>
+              <input id="deptName" class="glass-input" placeholder="e.g. Computer Science &amp; Engineering" required>
+            </div>
+            <div class="form-field">
+              <label for="deptHod">Head of Department (HOD)</label>
+              <input id="deptHod" class="glass-input" placeholder="e.g. Dr. Ramesh Rao">
+            </div>
+            <button type="submit" class="btn-primary btn-block">Add Department</button>
+          </form>
+        </div>
+
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>Department List</h2>
+            <span class="mini-badge" id="deptCountBadge">0 Departments</span>
+          </div>
+          <div class="list-stack" id="departmentsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: SECURITY AUDIT LOGS                                          -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panel-3">
+      <div class="glass-panel section-card">
+        <div class="section-title">
+          <h2>Security &amp; Administrative Audit Logs</h2>
+          <div class="inline-actions">
+            <input id="auditSearch" class="glass-input" placeholder="Filter audit activity..." oninput="renderAuditLogs()" style="width:220px;padding:6.5px 11px;font-size:12.4px;">
+            <span class="mini-badge" id="auditCountBadge">0 Entries</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Performed By</th>
+                <th>Date &amp; Time</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: AI-ASSISTED GRADING AND PERSISTED RESULTS                    -->
+    <!-- =================================================================== -->
+    <section class="tab-panel" id="panel-4">
+      <div class="two-col-asym">
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>AI Grading Assistant</h2>
+            <span class="mini-badge">Local AI • Admin publishing</span>
+          </div>
+          <p style="color:var(--ink-500);margin-bottom:14px;">Generate a suggestion with local Ollama, then review or edit the score and feedback before publishing. You can also enter a score manually when AI is unavailable.</p>
+          <div class="form-field">
+            <label for="adminGradeUsn">Student USN *</label>
+            <input id="adminGradeUsn" class="glass-input" placeholder="e.g. 1RV23CS001">
+          </div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="adminGradeStudentName">Student name</label>
+              <input id="adminGradeStudentName" class="glass-input" placeholder="Student name">
+            </div>
+            <div class="form-field">
+              <label for="adminGradeSubject">Subject code *</label>
+              <input id="adminGradeSubject" class="glass-input" placeholder="e.g. CS501">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="adminGradeSubjectName">Subject name</label>
+              <input id="adminGradeSubjectName" class="glass-input" placeholder="e.g. Database Management">
+            </div>
+            <div class="form-field">
+              <label for="adminGradeAssessment">Assessment *</label>
+              <input id="adminGradeAssessment" class="glass-input" placeholder="e.g. IA-1">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="adminGradeMaxScore">Maximum marks *</label>
+            <input id="adminGradeMaxScore" class="glass-input" type="number" min="1" max="1000" value="30">
+          </div>
+          <div class="form-field">
+            <label for="adminGradeRubric">Assessment rubric (optional)</label>
+            <textarea id="adminGradeRubric" class="glass-input" rows="3" maxlength="10000" placeholder="Paste the rubric or marking criteria"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="adminGradeResponse">Student response *</label>
+            <textarea id="adminGradeResponse" class="glass-input" rows="5" maxlength="25000" placeholder="Paste the student's answer or work to assess"></textarea>
+          </div>
+          <div class="inline-actions">
+            <button type="button" class="btn-primary" id="adminSuggestGradeBtn">Generate AI suggestion</button>
+            <span class="mini-badge" id="adminGradingStatus" role="status" aria-live="polite">Checking local AI…</span>
+          </div>
+          <div class="form-row-2" style="margin-top:14px;">
+            <div class="form-field">
+              <label for="adminGradeScore">Reviewed score *</label>
+              <input id="adminGradeScore" class="glass-input" type="number" min="0" step="0.01" placeholder="Edit or enter score">
+            </div>
+            <div class="form-field">
+              <label for="adminGradeFeedback">Reviewed feedback</label>
+              <textarea id="adminGradeFeedback" class="glass-input" rows="3" maxlength="5000" placeholder="Review or edit feedback"></textarea>
+            </div>
+          </div>
+          <button type="button" class="btn-primary btn-block" id="adminPublishGradeBtn">Review and publish result</button>
+        </div>
+
+        <div class="glass-panel section-card">
+          <div class="section-title">
+            <h2>Published Student Results</h2>
+            <div class="inline-actions">
+              <input id="adminMarksSearch" class="glass-input" placeholder="Filter by USN or subject" style="width:190px;padding:6.5px 11px;font-size:12.4px;">
+              <span class="mini-badge" id="adminMarksCount">0 Results</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Subject / Assessment</th>
+                  <th>Score</th>
+                  <th>Standing</th>
+                  <th>Approved by</th>
+                  <th>Result file</th>
+                </tr>
+              </thead>
+              <tbody id="adminMarksTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Create / Edit Account Modal -->
+  <div class="modal-overlay" id="userModal" aria-hidden="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="userModalTitle">Create Account</h2>
+        <button type="button" class="close-btn" onclick="closeUserModal()" aria-label="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="userForm">
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="uFullName">Full Name *</label>
+            <input id="uFullName" class="glass-input" placeholder="Enter full name" required>
+          </div>
+          <div class="form-field">
+            <label for="uUsername">Username *</label>
+            <input id="uUsername" class="glass-input" placeholder="Unique username" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="uEmail">Email *</label>
+            <input id="uEmail" class="glass-input" type="email" placeholder="Official email address" required>
+          </div>
+          <div class="form-field">
+            <label for="uPassword">Temporary Password <span id="uPassHint" style="font-weight:500;color:var(--ink-500);">(min 8 chars)</span></label>
+            <input id="uPassword" class="glass-input" type="password" placeholder="Set temporary password">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="uRole">Role *</label>
+            <select id="uRole" class="glass-select">
+              <option value="student">Student</option>
+              <option value="lecturer">Lecturer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="uDepartment">Department</label>
+            <input id="uDepartment" class="glass-input" list="deptPresetList" placeholder="e.g. Computer Science">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="uStudentId">USN / Student ID</label>
+            <input id="uStudentId" class="glass-input" placeholder="For student accounts">
+          </div>
+          <div class="form-field">
+            <label for="uStaffId">Staff ID</label>
+            <input id="uStaffId" class="glass-input" placeholder="For lecturer / staff accounts">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="uSemester">Semester</label>
+            <input id="uSemester" class="glass-input" placeholder="e.g. 5">
+          </div>
+          <div class="form-field">
+            <label for="uSection">Section</label>
+            <input id="uSection" class="glass-input" placeholder="e.g. A">
+          </div>
+        </div>
+
+        <p style="font-size:12px;color:var(--ink-500);margin-top:4px;">Use a unique username and email. Temporary passwords must contain at least 8 characters when creating a new account.</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-glass" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Digital Admin ID Modal -->
+  <div class="modal-overlay" id="idModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Digital Admin ID Card</h2>
+        <button type="button" class="close-btn" id="closeIdModal" aria-label="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="id-card-frame">
+        <div class="id-card-top">
+          <h3>KARAVALI GROUP OF COLLEGES</h3>
+          <p>G R Education Trust &bull; CAMPUS360 Administrator Identity</p>
+        </div>
+        <div class="id-card-body">
+          <div class="avatar-ring-big">
+            <div class="avatar-inner-big" id="idInitials">AD</div>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--ink-900);" id="idName">—</div>
+            <div style="font-size: 12.5px; font-weight: 700; color: var(--sky-accent-text); margin-top: 3px;" id="idUsername">Username: —</div>
+            <div style="font-size: 12px; color: var(--ink-700); margin-top: 3px;">Role: System Administrator</div>
+            <div style="font-size: 11.5px; color: var(--ink-500); margin-top: 3px;" id="idEmail">—</div>
+            <div class="id-barcode" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-glass" id="closeIdModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="page-footer">
+    <strong>Karavali Group of Colleges – G R Education Trust</strong> &nbsp;|&nbsp; CAMPUS360 – Admin Portal
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const API_BASE =
+        window.location.protocol.startsWith('http') && window.location.port === '5000'
+          ? ''
+          : 'http://localhost:5000';
+
+      const STORAGE_KEY = 'campus360-admin-portal-clean-v1';
+      let editingUserId = null;
+
+      // Clean production state — zero hardcoded dummy accounts, departments, or logs
+      const DEFAULT_STATE = {
+        admin: {
+          fullName: '',
+          username: '',
+          email: ''
+        },
+        users: [],
+        departments: [],
+        auditLogs: [],
+        notifications: []
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+          }
+        } catch (_) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function valOrDash(v) {
+        return v !== undefined && v !== null && String(v).trim() !== '' ? String(v) : '—';
+      }
+
+      function getInitials(name) {
+        const clean = String(name || '').trim();
+        if (!clean) return 'AD';
+        return clean.split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('') || 'AD';
+      }
+
+      function nowStamp() {
+        return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) +
+          ', ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 2800);
+      }
+
+      function logAdminAction(action, notifTitle) {
+        const actor = state.admin && state.admin.username ? state.admin.username : 'admin';
+        state.auditLogs.unshift({
+          id: Date.now(),
+          action,
+          actor,
+          createdAt: nowStamp()
+        });
+        if (notifTitle) {
+          state.notifications.unshift({
+            id: 'nt-' + Date.now(),
+            title: notifTitle,
+            text: action,
+            time: 'Just now',
+            unread: true
+          });
+        }
+        saveState();
+        renderNotifications();
+        renderAuditLogs();
+        renderDashboard();
+      }
+
+      // 1. Light / Dark Mode Synced across Login, Student, Lecturer & Admin Portals
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        try { localStorage.setItem('campus360-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      }
+
+      try { applyTheme(localStorage.getItem('campus360-theme') === 'dark' ? 'dark' : 'light'); }
+      catch (_) { applyTheme('light'); }
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      // 2. Navigation Tabs + Slide-Out Drawer + Notifications + Modals
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const navItems = document.querySelectorAll('[data-nav-tab]');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const navDrawer = document.getElementById('navDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const menuToggle = document.getElementById('menuToggle');
+      const notifToggle = document.getElementById('notifToggle');
+      const notifPopover = document.getElementById('notifPopover');
+      const idModal = document.getElementById('idModal');
+      const userModal = document.getElementById('userModal');
+
+      function setDrawerOpen(open) {
+        navDrawer.classList.toggle('open', open);
+        drawerBackdrop.classList.toggle('open', open);
+        navDrawer.setAttribute('aria-hidden', String(!open));
+        drawerBackdrop.setAttribute('aria-hidden', String(!open));
+        menuToggle.setAttribute('aria-expanded', String(open));
+      }
+
+      window.switchTab = function switchTab(idx) {
+        const i = Number(idx);
+        tabBtns.forEach((b) => {
+          const active = Number(b.dataset.tab) === i;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+          if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        });
+        navItems.forEach((n) => n.classList.toggle('active', Number(n.dataset.navTab) === i));
+        tabPanels.forEach((p, pi) => p.classList.toggle('active', pi === i));
+        setDrawerOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      navItems.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.navTab)));
+      menuToggle.addEventListener('click', () => setDrawerOpen(!navDrawer.classList.contains('open')));
+      document.getElementById('drawerClose').addEventListener('click', () => setDrawerOpen(false));
+      drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
+
+      notifToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = notifPopover.classList.toggle('open');
+        notifPopover.setAttribute('aria-hidden', String(!isOpen));
+        notifToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!notifPopover.contains(e.target) && !notifToggle.contains(e.target)) {
+          notifPopover.classList.remove('open');
+          notifPopover.setAttribute('aria-hidden', 'true');
+          notifToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('markAllReadBtn').addEventListener('click', () => {
+        state.notifications.forEach((n) => { n.unread = false; });
+        saveState();
+        renderNotifications();
+        showToast('All notifications marked as read');
+      });
+
+      function setIdModal(open) {
+        idModal.classList.toggle('open', open);
+        idModal.setAttribute('aria-hidden', String(!open));
+        if (open) setDrawerOpen(false);
+      }
+      document.getElementById('openIdModalBtn').addEventListener('click', () => setIdModal(true));
+      document.getElementById('drawerIdBtn').addEventListener('click', () => setIdModal(true));
+      document.getElementById('closeIdModal').addEventListener('click', () => setIdModal(false));
+      document.getElementById('closeIdModalBtn').addEventListener('click', () => setIdModal(false));
+      idModal.addEventListener('click', (e) => { if (e.target === idModal) setIdModal(false); });
+
+      function handleSignOut() {
+        try {
+          localStorage.removeItem('campus360-token');
+          localStorage.removeItem('campus360-role');
+          sessionStorage.removeItem('campus360-token');
+          sessionStorage.removeItem('campus360-role');
+        } catch (_) {}
+        window.location.href = 'campus360-login.html?role=admin';
+      }
+      document.getElementById('logoutBtn').addEventListener('click', handleSignOut);
+      document.getElementById('drawerLogoutBtn').addEventListener('click', handleSignOut);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          setDrawerOpen(false);
+          setIdModal(false);
+          closeUserModal();
+          notifPopover.classList.remove('open');
+        }
+      });
+
+      // 3. Notifications
+      function renderNotifications() {
+        const list = document.getElementById('notifList');
+        const badge = document.getElementById('notifBadge');
+        const unread = state.notifications.filter((n) => n.unread).length;
+        badge.textContent = String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+
+        if (!state.notifications.length) {
+          list.innerHTML = '<div class="empty-state" style="padding:18px 14px;"><strong>No Notifications</strong>You are all caught up.</div>';
+          return;
+        }
+        list.innerHTML = state.notifications.slice(0, 15).map((n) => `
+          <div class="notif-item ${n.unread ? 'unread' : ''}" onclick="markNotifRead('${esc(n.id)}')">
+            <strong>${esc(n.title)}</strong>
+            <div>${esc(n.text)}</div>
+            <span>${esc(n.time)}</span>
+          </div>
+        `).join('');
+      }
+
+      window.markNotifRead = function (id) {
+        const item = state.notifications.find((n) => n.id === id);
+        if (item) { item.unread = false; saveState(); renderNotifications(); }
+      };
+
+      // 4. Render Admin Profile & Dashboard Overview
+      function renderDashboard() {
+        const a = state.admin || {};
+        const initials = getInitials(a.fullName);
+        document.getElementById('heroInitials').textContent = initials;
+        document.getElementById('heroName').textContent = a.fullName || 'Admin Profile';
+        document.getElementById('heroAdminId').textContent = `Username: ${valOrDash(a.username)}  •  Role: System Administrator`;
+        document.getElementById('infoFullName').textContent = valOrDash(a.fullName);
+        document.getElementById('infoUsername').textContent = valOrDash(a.username);
+        document.getElementById('infoEmail').textContent = valOrDash(a.email);
+        document.getElementById('infoTotalAccounts').textContent = String(state.users.length);
+
+        document.getElementById('idInitials').textContent = initials;
+        document.getElementById('idName').textContent = valOrDash(a.fullName);
+        document.getElementById('idUsername').textContent = `Username: ${valOrDash(a.username)}`;
+        document.getElementById('idEmail').textContent = valOrDash(a.email);
+
+        document.getElementById('kpiStudents').textContent = String(state.users.filter((u) => u.role === 'student').length);
+        document.getElementById('kpiLecturers').textContent = String(state.users.filter((u) => u.role === 'lecturer').length);
+        document.getElementById('kpiDepartments').textContent = String(state.departments.length);
+        document.getElementById('kpiInactive').textContent = String(state.users.filter((u) => !u.isActive).length);
+
+        const recentWrap = document.getElementById('recentAuditList');
+        if (!state.auditLogs.length) {
+          recentWrap.innerHTML = '<div class="empty-state"><strong>No activity recorded yet</strong>Created accounts, department changes, and status updates will appear here.</div>';
+          return;
+        }
+        recentWrap.innerHTML = state.auditLogs.slice(0, 6).map((item) => `
+          <div class="timeline-item">
+            <span class="tl-dot"></span>
+            <div>
+              <div style="font-size:13.2px;font-weight:600;color:var(--ink-900);">${esc(item.action)}</div>
+              <div style="font-size:11.5px;color:var(--ink-500);margin-top:2px;">${esc(item.actor)} &bull; ${esc(item.createdAt)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 5. Account Management (Create, Edit, Search, Filter, Activate/Deactivate)
+      window.renderUsers = function renderUsers() {
+        const q = document.getElementById('userSearch').value.trim().toLowerCase();
+        const roleFilter = document.getElementById('userRoleFilter').value;
+        const statusFilter = document.getElementById('userStatusFilter').value;
+
+        const filtered = state.users.filter((u) => {
+          const matchesQuery = !q ||
+            String(u.fullName || '').toLowerCase().includes(q) ||
+            String(u.username || '').toLowerCase().includes(q) ||
+            String(u.email || '').toLowerCase().includes(q) ||
+            String(u.studentId || '').toLowerCase().includes(q) ||
+            String(u.staffId || '').toLowerCase().includes(q);
+          const matchesRole = !roleFilter || u.role === roleFilter;
+          const matchesStatus = !statusFilter || (statusFilter === 'active' ? u.isActive : !u.isActive);
+          return matchesQuery && matchesRole && matchesStatus;
+        });
+
+        document.getElementById('userCountBadge').textContent = `${filtered.length} Account${filtered.length === 1 ? '' : 's'}`;
+        const tbody = document.getElementById('usersTableBody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><strong>No accounts found</strong>Click "+ Create Account" to add a student, lecturer, or admin account.</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((u) => {
+          const idTag = u.studentId || u.staffId || '';
+          const roleClass = u.role === 'admin' ? 'pill-blue' : u.role === 'lecturer' ? 'mini-badge' : 'pill-ok';
+          const deptInfo = [u.department, u.semester ? `Sem ${u.semester}` : '', u.section ? `Sec ${u.section}` : ''].filter(Boolean).join(' • ');
+          return `
+            <tr>
+              <td>
+                <strong>${esc(u.fullName)}</strong>
+                ${idTag ? `<div style="font-size:11.5px;color:var(--sky-accent-text);margin-top:2px;">${esc(idTag)}</div>` : ''}
+              </td>
+              <td>
+                <div>${esc(u.username)}</div>
+                <div style="font-size:11.8px;color:var(--ink-500);margin-top:2px;">${esc(u.email)}</div>
+              </td>
+              <td><span class="${roleClass}">${esc(u.role.charAt(0).toUpperCase() + u.role.slice(1))}</span></td>
+              <td>${esc(deptInfo || '—')}</td>
+              <td><span class="${u.isActive ? 'pill-ok' : 'pill-warn'}">${u.isActive ? 'Active' : 'Inactive'}</span></td>
+              <td>
+                <div class="inline-actions">
+                  <button type="button" class="btn-glass btn-sm" onclick="openUserModal('${esc(String(u.id))}')">Edit</button>
+                  <button type="button" class="${u.isActive ? 'btn-danger-soft' : 'btn-primary btn-sm'}" onclick="toggleUserStatus('${esc(String(u.id))}')">
+                    ${u.isActive ? 'Deactivate' : 'Activate'}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      window.resetUserFilters = function () {
+        document.getElementById('userSearch').value = '';
+        document.getElementById('userRoleFilter').value = '';
+        document.getElementById('userStatusFilter').value = '';
+        renderUsers();
+      };
+
+      window.openUserModal = function (userId) {
+        editingUserId = userId || null;
+        const user = editingUserId ? state.users.find((u) => String(u.id) === String(editingUserId)) : null;
+
+        document.getElementById('userModalTitle').textContent = user ? 'Edit Account' : 'Create Account';
+        document.getElementById('uPassHint').textContent = user ? '(leave blank to keep existing)' : '(min 8 chars)';
+        document.getElementById('uFullName').value = user ? user.fullName : '';
+        document.getElementById('uUsername').value = user ? user.username : '';
+        document.getElementById('uEmail').value = user ? user.email : '';
+        document.getElementById('uPassword').value = '';
+        document.getElementById('uRole').value = user ? user.role : 'student';
+        document.getElementById('uDepartment').value = user ? (user.department || '') : '';
+        document.getElementById('uStudentId').value = user ? (user.studentId || '') : '';
+        document.getElementById('uStaffId').value = user ? (user.staffId || '') : '';
+        document.getElementById('uSemester').value = user ? (user.semester || '') : '';
+        document.getElementById('uSection').value = user ? (user.section || '') : '';
+
+        userModal.classList.add('open');
+        userModal.setAttribute('aria-hidden', 'false');
+      };
+
+      window.closeUserModal = function () {
+        userModal.classList.remove('open');
+        userModal.setAttribute('aria-hidden', 'true');
+      };
+      userModal.addEventListener('click', (e) => { if (e.target === userModal) closeUserModal(); });
+
+      document.getElementById('userForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('uFullName').value.trim();
+        const username = document.getElementById('uUsername').value.trim();
+        const email = document.getElementById('uEmail').value.trim().toLowerCase();
+        const password = document.getElementById('uPassword').value;
+        const role = document.getElementById('uRole').value;
+        const department = document.getElementById('uDepartment').value.trim();
+        const studentId = document.getElementById('uStudentId').value.trim();
+        const staffId = document.getElementById('uStaffId').value.trim();
+        const semester = document.getElementById('uSemester').value.trim();
+        const section = document.getElementById('uSection').value.trim();
+
+        if (!fullName || !username || !email) {
+          showToast('Full name, username, and email are required');
+          return;
+        }
+
+        const duplicateUser = state.users.find((u) =>
+          String(u.id) !== String(editingUserId) &&
+          (u.username.toLowerCase() === username.toLowerCase() || u.email.toLowerCase() === email)
+        );
+        if (duplicateUser) {
+          showToast('Username or email already exists');
+          return;
+        }
+
+        if (role === 'student' && studentId) {
+          const dupSid = state.users.find((u) => String(u.id) !== String(editingUserId) && String(u.studentId || '').toLowerCase() === studentId.toLowerCase());
+          if (dupSid) { showToast('That USN / Student ID is already in use'); return; }
+        }
+        if (role === 'lecturer' && staffId) {
+          const dupStf = state.users.find((u) => String(u.id) !== String(editingUserId) && String(u.staffId || '').toLowerCase() === staffId.toLowerCase());
+          if (dupStf) { showToast('That Staff ID is already in use'); return; }
+        }
+
+        if (!editingUserId && password.length < 8) {
+          showToast('Temporary password must be at least 8 characters');
+          return;
+        }
+        if (editingUserId && password && password.length < 8) {
+          showToast('New password must be at least 8 characters');
+          return;
+        }
+
+        if (editingUserId) {
+          const existing = state.users.find((u) => String(u.id) === String(editingUserId));
+          if (existing) {
+            if (window.Campus360Supabase && window.Campus360Supabase.isConfigured()) {
+              window.Campus360Supabase.updateUserAccount(existing.id, {
+                fullName, username, email, role, department, studentId, staffId, semester, section
+              }).catch((err) => showToast(err.message || 'Supabase update error'));
+            } else {
+              const tok = (() => { try { return localStorage.getItem('campus360-token') || sessionStorage.getItem('campus360-token') || ''; } catch (_) { return ''; } })();
+              if (tok) {
+                fetch(`${API_BASE}/api/admin/users/${existing.id}`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+                  body: JSON.stringify({ fullName, username, email, password, role, department, studentId, staffId, semester, section })
+                }).catch(() => {});
+              }
+            }
+            Object.assign(existing, { fullName, username, email, role, department, studentId, staffId, semester, section });
+            saveState();
+            renderUsers();
+            renderDepartments();
+            closeUserModal();
+            logAdminAction(`Updated account: ${username}`, 'Account Updated');
+            showToast(`Account updated (${username})`);
+          }
+        } else {
+          if (window.Campus360Supabase && window.Campus360Supabase.isConfigured()) {
+            window.Campus360Supabase.createUserAccount({
+              fullName, username, email, password, role, department, studentId, staffId, semester, section
+            }).then((created) => {
+              if (created) {
+                const tok = (() => { try { return localStorage.getItem('campus360-token') || sessionStorage.getItem('campus360-token') || ''; } catch (_) { return ''; } })();
+          if (tok) {
+            fetch(`${API_BASE}/api/admin/users`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+              body: JSON.stringify({ fullName, username, email, password, role, department, studentId, staffId, semester, section })
+            }).then(async (r) => {
+              const data = await r.json();
+              if (!r.ok) { showToast(data.message || 'Failed to create user'); return; }
+              if (data.user) {
+                state.users.unshift(data.user);
+                saveState();
+                renderUsers();
+                renderDashboard();
+                renderDepartments();
+                closeUserModal();
+                logAdminAction(`Created ${role} account: ${username}`, 'Account Created');
+                showToast(`Created ${role} account (${username})`);
+              }
+            }).catch(() => showToast('Server offline — could not save to DB'));
+            return;
+          }
+          state.users.unshift({
+                  id: created.id,
+                  fullName: created.full_name,
+                  username: created.username,
+                  email: created.email,
+                  role: created.role,
+                  department: created.department,
+                  studentId: created.student_id,
+                  staffId: created.staff_id,
+                  semester: created.semester,
+                  section: created.section,
+                  isActive: created.is_active,
+                  createdAt: nowStamp()
+                });
+                saveState();
+                renderUsers();
+                renderDashboard();
+                renderDepartments();
+                closeUserModal();
+                logAdminAction(`Created ${role} account in Supabase: ${username}`, 'Account Created');
+                showToast(`Created ${role} account (${username}) in Supabase!`);
+              }
+            }).catch((err) => {
+              showToast(err.message || 'Failed to create Supabase account');
+            });
+            return;
+          }
+          const tok = (() => { try { return localStorage.getItem('campus360-token') || sessionStorage.getItem('campus360-token') || ''; } catch (_) { return ''; } })();
+          if (tok) {
+            fetch(`${API_BASE}/api/admin/users`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+              body: JSON.stringify({ fullName, username, email, password, role, department, studentId, staffId, semester, section })
+            }).then(async (r) => {
+              const data = await r.json();
+              if (!r.ok) { showToast(data.message || 'Failed to create user'); return; }
+              if (data.user) {
+                state.users.unshift(data.user);
+                saveState();
+                renderUsers();
+                renderDashboard();
+                renderDepartments();
+                closeUserModal();
+                logAdminAction(`Created ${role} account: ${username}`, 'Account Created');
+                showToast(`Created ${role} account (${username})`);
+              }
+            }).catch(() => showToast('Server offline — could not save to DB'));
+            return;
+          }
+          state.users.unshift({
+            id: Date.now(),
+            fullName,
+            username,
+            email,
+            role,
+            department,
+            studentId,
+            staffId,
+            semester,
+            section,
+            isActive: true,
+            createdAt: nowStamp()
+          });
+          saveState();
+          renderUsers();
+          renderDepartments();
+          closeUserModal();
+          logAdminAction(`Created ${role} account: ${username}`, 'Account Created');
+          showToast(`Created ${role} account (${username})`);
+        }
+      });
+
+      window.toggleUserStatus = function (userId) {
+        const user = state.users.find((u) => String(u.id) === String(userId));
+        if (!user) return;
+        user.isActive = !user.isActive;
+        if (window.Campus360Supabase && window.Campus360Supabase.isConfigured()) {
+          window.Campus360Supabase.toggleUserStatus(user.id, user.isActive)
+            .catch((err) => showToast(err.message || 'Supabase status update failed'));
+        } else {
+          const tok = (() => { try { return localStorage.getItem('campus360-token') || sessionStorage.getItem('campus360-token') || ''; } catch (_) { return ''; } })();
+          if (tok) {
+            fetch(`${API_BASE}/api/admin/users/${user.id}/toggle`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${tok}` }
+            }).catch(() => {});
+          }
+        }
+        saveState();
+        renderUsers();
+        const verb = user.isActive ? 'Activated' : 'Deactivated';
+        logAdminAction(`${verb} account: ${user.username}`, 'Account Status Changed');
+        showToast(`${verb} ${user.username}`);
+      };
+
+      // 6. Department Management
+      function renderDepartments() {
+        const list = document.getElementById('departmentsList');
+        const datalist = document.getElementById('deptPresetList');
+        document.getElementById('deptCountBadge').textContent = `${state.departments.length} Department${state.departments.length === 1 ? '' : 's'}`;
+
+        datalist.innerHTML = state.departments.map((d) => `<option value="${esc(d.name)}"></option>`).join('');
+
+        if (!state.departments.length) {
+          list.innerHTML = '<div class="empty-state"><strong>No departments added</strong>Add academic branches and HOD names on the left.</div>';
+          return;
+        }
+
+        list.innerHTML = state.departments.map((d) => {
+          const userCount = state.users.filter((u) => String(u.department || '').toLowerCase() === d.name.toLowerCase()).length;
+          return `
+            <div class="list-row">
+              <div class="list-row-main">
+                <h3>${esc(d.name)}</h3>
+                <p>HOD: <strong>${esc(d.hod || 'Not assigned')}</strong> &bull; ${userCount} Account${userCount === 1 ? '' : 's'}</p>
+              </div>
+              <button type="button" class="btn-danger-soft" onclick="deleteDepartment(${Number(d.id)})">Delete</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('deptForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('deptName').value.trim();
+        const hod = document.getElementById('deptHod').value.trim();
+        if (!name) return;
+
+        if (state.departments.some((d) => d.name.toLowerCase() === name.toLowerCase())) {
+          showToast('Department already exists');
+          return;
+        }
+
+        state.departments.push({ id: Date.now(), name, hod });
+        state.departments.sort((a, b) => a.name.localeCompare(b.name));
+        saveState();
+        renderDepartments();
+        document.getElementById('deptName').value = '';
+        document.getElementById('deptHod').value = '';
+        logAdminAction(`Added department: ${name}`, 'Department Added');
+        showToast(`Added department: ${name}`);
+      });
+
+      window.deleteDepartment = function (deptId) {
+        const dept = state.departments.find((d) => Number(d.id) === Number(deptId));
+        if (!dept) return;
+        state.departments = state.departments.filter((d) => Number(d.id) !== Number(deptId));
+        saveState();
+        renderDepartments();
+        logAdminAction(`Deleted department: ${dept.name}`, 'Department Deleted');
+        showToast(`Deleted department: ${dept.name}`);
+      };
+
+      // 7. Audit Logs
+      window.renderAuditLogs = function renderAuditLogs() {
+        const q = (document.getElementById('auditSearch') ? document.getElementById('auditSearch').value : '').trim().toLowerCase();
+        const filtered = state.auditLogs.filter((l) =>
+          !q || String(l.action || '').toLowerCase().includes(q) || String(l.actor || '').toLowerCase().includes(q)
+        );
+        document.getElementById('auditCountBadge').textContent = `${filtered.length} Entr${filtered.length === 1 ? 'y' : 'ies'}`;
+
+        const tbody = document.getElementById('auditTableBody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><strong>No audit logs yet</strong>Administrative changes will be recorded here automatically.</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.slice(0, 200).map((l) => `
+          <tr>
+            <td><strong>${esc(l.action)}</strong></td>
+            <td><span class="mini-badge">${esc(l.actor)}</span></td>
+            <td style="color:var(--ink-500);">${esc(l.createdAt)}</td>
+          </tr>
+        `).join('');
+      };
+
+      // 8. Boot & Optional API Sync
+      async function boot() {
+        renderDashboard();
+        renderUsers();
+        renderDepartments();
+        renderAuditLogs();
+        renderNotifications();
+
+        if (window.Campus360Supabase && window.Campus360Supabase.isConfigured()) {
+          try {
+            const rows = await window.Campus360Supabase.listUsers();
+            if (Array.isArray(rows)) {
+              state.users = rows.map((r) => ({
+                id: r.id,
+                fullName: r.full_name,
+                username: r.username,
+                email: r.email,
+                role: r.role,
+                department: r.department || '',
+                studentId: r.student_id || '',
+                staffId: r.staff_id || '',
+                semester: r.semester || '',
+                section: r.section || '',
+                isActive: r.is_active !== false,
+                createdAt: r.created_at ? new Date(r.created_at).toLocaleString() : ''
+              }));
+              document.getElementById('apiModeBadge').textContent = 'Supabase Live';
+              document.getElementById('apiModeBadge').className = 'pill-ok';
+              saveState();
+              renderDashboard();
+              renderUsers();
+              return;
+            }
+          } catch (_) {}
+        }
+
+        let token = '';
+        try { token = localStorage.getItem('campus360-token') || sessionStorage.getItem('campus360-token') || ''; } catch (_) {}
+        if (!token) {
+          document.getElementById('apiModeBadge').textContent = 'Offline';
+          return;
+        }
+        try {
+          const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.admin) state.admin = Object.assign(state.admin, data.admin);
+            if (Array.isArray(data.users)) state.users = data.users;
+            if (Array.isArray(data.departments)) state.departments = data.departments;
+            if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+            document.getElementById('apiModeBadge').textContent = 'Live API';
+            document.getElementById('apiModeBadge').className = 'pill-ok';
+            saveState();
+            renderDashboard();
+            renderUsers();
+            renderDepartments();
+            renderAuditLogs();
+          }
+        } catch (_) {
+          document.getElementById('apiModeBadge').textContent = 'Local Mode';
+        }
+      }
+
+      boot();
+    })();
+  </script>
+  <script src="grading-portal.js"></script>
+</body>
+</html>

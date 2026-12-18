@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CAMPUS360 - Project Synopsis (2025-26)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 10.3pt;
+      line-height: 1.4;
+      color: #000000;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      padding: 23mm 18mm 22mm 18mm;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Running Header */
+    .page-header {
+      position: absolute;
+      top: 11mm;
+      left: 18mm;
+      right: 18mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 3px;
+      border-bottom: 1.2px solid #000000;
+      font-size: 10pt;
+    }
+
+    .page-header .proj-title {
+      font-style: italic;
+    }
+
+    .page-header .acad-year {
+      font-weight: 700;
+    }
+
+    /* Running Footer */
+    .page-footer {
+      position: absolute;
+      bottom: 11mm;
+      left: 18mm;
+      right: 18mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 4px;
+      border-top: 1.2px solid #000000;
+      font-size: 10pt;
+    }
+
+    /* Headings */
+    h1.section-title {
+      font-size: 12pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .page > h1.section-title:first-of-type {
+      margin-top: 0;
+    }
+
+    h2.sub-title {
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin-top: 7px;
+      margin-bottom: 4px;
+    }
+
+    p {
+      text-align: justify;
+      margin-bottom: 6px;
+    }
+
+    p.indent {
+      text-indent: 18px;
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 6px;
+    }
+
+    li {
+      text-align: justify;
+      margin-bottom: 3.5px;
+      padding-left: 2px;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 9pt;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      font-size: 9.5pt;
+    }
+
+    th, td {
+      border: 1px solid #000000;
+      padding: 5px 6.5px;
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 700;
+      background: #f5f5f5;
+      text-align: center;
+    }
+
+    .toc-table th, .toc-table td {
+      padding: 6.5px 8px;
+      font-size: 10pt;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .bold {
+      font-weight: 700;
+    }
+
+    /* Algorithm Boxes */
+    .algo-box {
+      border: 1px solid #000000;
+      background: #fafafa;
+      padding: 7px 10px;
+      margin: 5px 0 8px 0;
+      font-size: 9.2pt;
+      line-height: 1.35;
+    }
+
+    .algo-title {
+      font-weight: 700;
+      border-bottom: 1px solid #cccccc;
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+      font-size: 9.6pt;
+    }
+
+    .algo-steps {
+      margin-left: 16px;
+      margin-bottom: 0;
+    }
+
+    .algo-steps li {
+      margin-bottom: 2px;
+    }
+
+    /* Block Diagram Container */
+    .diagram-box {
+      border: 1px solid #999999;
+      padding: 7px 10px;
+      margin: 5px 0 3px 0;
+      background: #ffffff;
+    }
+
+    .diagram-caption {
+      text-align: center;
+      font-style: italic;
+      font-size: 9.4pt;
+      margin-bottom: 10px;
+    }
+
+    /* References */
+    .ref-intro {
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    .ref-list {
+      margin-left: 18px;
+    }
+
+    .ref-list li {
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: TABLE OF CONTENTS ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title" style="margin-bottom: 8px;">TABLE OF CONTENTS</h1>
+
+    <table class="toc-table">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Section</th>
+          <th style="width: 72%; text-align: left;">Section Topic</th>
+          <th style="width: 15%;">Page No.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center bold">1</td>
+          <td><strong>Project Overview</strong> (1.1 Introduction, 1.2 Domain and Relevance)</td>
+          <td class="center bold">2</td>
+        </tr>
+        <tr>
+          <td class="center bold">2</td>
+          <td><strong>Problem Statement</strong> (2.1 Description, 2.2 Significance, 2.3 Limitations)</td>
+          <td class="center bold">3</td>
+        </tr>
+        <tr>
+          <td class="center bold">3</td>
+          <td><strong>Objectives of the Project</strong></td>
+          <td class="center bold">3</td>
+        </tr>
+        <tr>
+          <td class="center bold">4</td>
+          <td><strong>Scope of the Project</strong> (4.1 Boundaries, 4.2 Inclusions, 4.3 Exclusions)</td>
+          <td class="center bold">3</td>
+        </tr>
+        <tr>
+          <td class="center bold">5</td>
+          <td><strong>Methodology</strong> (5.1 Steps, 5.2 Technologies, 5.3 Core Algorithms)</td>
+          <td class="center bold">4</td>
+        </tr>
+        <tr>
+          <td class="center bold">6</td>
+          <td><strong>System Architecture &amp; Diagrams</strong> (6.1 Block Diagram, 6.2 AI Grading Data Flow)</td>
+          <td class="center bold">5</td>
+        </tr>
+        <tr>
+          <td class="center bold">7</td>
+          <td><strong>Hardware, Software &amp; Database Requirements (Tentative)</strong></td>
+          <td class="center bold">6</td>
+        </tr>
+        <tr>
+          <td class="center bold">8</td>
+          <td><strong>Expected Outcome</strong></td>
+          <td class="center bold">7</td>
+        </tr>
+        <tr>
+          <td class="center bold">9</td>
+          <td><strong>Timeline (Week-Wise Plan of Execution)</strong></td>
+          <td class="center bold">7</td>
+        </tr>
+        <tr>
+          <td class="center bold">10</td>
+          <td><strong>References</strong></td>
+          <td class="center bold">8</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>1</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: PROJECT OVERVIEW ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">1. PROJECT OVERVIEW</h1>
+
+    <h2 class="sub-title">1.1 Introduction</h2>
+    <p class="indent">
+      In engineering institutions, daily academic operations depend on seamless coordination among students, faculty
+      members, and administrative staff. However, many campuses still rely on fragmented workflows—physical attendance
+      registers, scattered spreadsheets for internal assessment (IA) marks, ad-hoc messaging groups for class
+      circulars, and disconnected file-sharing links for study materials. This fragmentation leads to missed
+      announcements, delayed assignment feedback, lack of centralized academic records, and heavy administrative
+      overhead for lecturers.
+    </p>
+    <p class="indent">
+      &ldquo;CAMPUS360&rdquo; is a unified, role-based smart campus and academic management portal engineered to digitize
+      and streamline institutional workflows. Developed under the Department of Computer Science and Engineering (CSE),
+      Karavali Institute of Technology (KIT), Mangalore, the platform combines a responsive glassmorphic web interface
+      with a Python HTTP and SQLite unified backend (<code>campus360_server.py</code>), optional Supabase PostgreSQL
+      cloud synchronization, and a privacy-preserving local AI Grading service (<code>grading_server.py</code>) powered
+      by Ollama (<code>llama3.2</code>). It delivers three dedicated role-based portals:
+    </p>
+    <ul>
+      <li>
+        <strong>Student Portal (13 Modules):</strong> Provides students with a unified dashboard for academic profiles,
+        class timetables, 10th/2nd PU document vaults, live faculty announcements, IA marks and results, VTU-Circle
+        study notes, assignment submissions, academic calendars, events, placement updates, queries, feedback, and
+        activity history.
+      </li>
+      <li>
+        <strong>Lecturer Portal (10 Modules):</strong> Empowers faculty to manage assigned student rosters, mark manual
+        attendance, publish IA marks and AI-assisted grades, upload VTU-Circle module-wise notes (PDF/PPT/DOCX), track
+        assignment submissions, broadcast or delete class announcements, manage events, and resolve student queries.
+      </li>
+      <li>
+        <strong>Admin Portal &amp; Local AI Grading (5 Modules):</strong> Equips administrators with institution-wide
+        KPIs, role-based account provisioning, department/HOD management, immutable audit logs, and human-in-the-loop
+        AI grading review with zero external cloud AI data exposure.
+      </li>
+    </ul>
+
+    <h2 class="sub-title">1.2 Domain and Relevance</h2>
+    <p>
+      <strong>Domain:</strong> Educational Technology (EdTech), Full-Stack Web Engineering, Relational &amp; Cloud
+      Databases, Applied Cryptography, and Local Artificial Intelligence (LLM-Assisted Assessment).
+    </p>
+    <p>
+      <strong>Relevance:</strong> The project directly advances United Nations Sustainable Development Goals (SDG 4:
+      Quality Education; SDG 9: Industry, Innovation, and Infrastructure). By unifying campus communication, organizing
+      VTU 2022-Scheme study resources, and keeping sensitive student grading data completely on-premise via local Ollama
+      inference at zero recurring SaaS or API cost, CAMPUS360 bridges modern AI and web technology with practical
+      institutional needs.
+    </p>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>2</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: PROBLEM STATEMENT, OBJECTIVES, SCOPE ==================== -->
+  <div class="page" style="font-size: 9.6pt; line-height: 1.31;">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title" style="margin-bottom: 4px;">2. PROBLEM STATEMENT</h1>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">2.1 Problem Description &amp; Need</h2>
+    <p class="indent" style="margin-bottom: 4px;">
+      Traditional campus management relies on disconnected tools—paper attendance sheets, separate chat groups for
+      circulars, manual spreadsheets for IA marks, and unorganized folders for study notes. Students struggle to locate
+      scheme-specific resources, while lecturers spend excessive time on repetitive clerical tasks and manual grading.
+    </p>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">2.2 Significance of the Problem</h2>
+    <p class="indent" style="margin-bottom: 4px;">
+      When academic data is scattered across informal channels, important announcements and assignment deadlines are
+      frequently missed, and consolidating attendance or internal marks before university exams becomes error-prone.
+      Moreover, using commercial cloud AI APIs to assist with grading exposes confidential student responses to external
+      servers and incurs recurring per-token costs that institutions cannot easily sustain.
+    </p>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">2.3 Limitations in Existing Systems</h2>
+    <ul style="margin-bottom: 4px;">
+      <li style="margin-bottom: 2px;">
+        <strong>Fragmented Workflows:</strong> Separate tools for attendance, notes, announcements, and marks create
+        data silos and require students and faculty to switch between multiple platforms.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>Cloud AI Privacy &amp; Cost Barriers:</strong> Hosted ERP suites and external LLM APIs demand ongoing
+        subscription fees and transmit sensitive student records outside the campus network.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>Lack of Role Isolation &amp; Auditability:</strong> Informal spreadsheets and chat groups lack
+        role-based access control (RBAC), structured password recovery, and tamper-evident administrative audit logs.
+      </li>
+    </ul>
+
+    <h1 class="section-title" style="margin-top: 6px; margin-bottom: 4px;">3. OBJECTIVES OF THE PROJECT</h1>
+    <p style="margin-bottom: 3px;">The key measurable and achievable objectives of this project are:</p>
+    <ul style="margin-bottom: 4px;">
+      <li style="margin-bottom: 2px;">
+        <strong>To design and develop</strong> a unified, responsive three-role web portal (Admin, Lecturer, Student)
+        featuring a modern glassmorphic interface with synchronized light and dark themes.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>To implement</strong> a lightweight Python HTTP and SQLite backend (<code>campus360_server.py</code>)
+        with optional Supabase PostgreSQL synchronization and Row-Level Security (RLS) policies.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>To build</strong> a VTU-Circle style study material library supporting branch, scheme (2022 Scheme),
+        semester, subject code, and module-wise document uploads and external links.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>To integrate</strong> a local, privacy-first AI Grading API (<code>grading_server.py</code>) using
+        Ollama (<code>llama3.2</code>) to generate rubric-based score suggestions and feedback for faculty approval.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>To enforce</strong> secure authentication using PBKDF2-SHA256 password hashing, HMAC-SHA256 signed
+        session tokens, OTP reset codes, and comprehensive admin audit logging.
+      </li>
+      <li style="margin-bottom: 2px;">
+        <strong>To achieve</strong> zero-cost institutional deployability with offline-resilient local state caching
+        and automatic synchronization when the backend API is reachable.
+      </li>
+    </ul>
+
+    <h1 class="section-title" style="margin-top: 6px; margin-bottom: 4px;">4. SCOPE OF THE PROJECT</h1>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">4.1 Boundary and Target Audience</h2>
+    <p class="indent" style="margin-bottom: 4px;">
+      The system is designed for engineering colleges following semester-based curricula (aligned with VTU 2022 Scheme
+      departments such as CSE and ISE), serving Students, Lecturers/Faculty, and Institutional Administrators.
+    </p>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">4.2 Inclusions</h2>
+    <ul style="margin-bottom: 4px;">
+      <li style="margin-bottom: 2px;">Role-based portals for Student, Lecturer, and Admin with unified login and password-reset workflows.</li>
+      <li style="margin-bottom: 2px;">Academic modules: Attendance, IA Marks &amp; Results, VTU-Circle Notes, Assignments, Announcements (publish &amp; delete), Events, Placements, Student Queries, and Audit Logs.</li>
+      <li style="margin-bottom: 2px;">Local AI Grading engine (<code>127.0.0.1:3001</code>) using Ollama (<code>llama3.2</code>) with mandatory lecturer/admin review and standing calculation (Distinction &ge; 80%, Good &ge; 60%, Needs Focus &lt; 60%).</li>
+      <li style="margin-bottom: 2px;">Dual persistence: Local SQLite databases (<code>campus360.db</code>, <code>campus360-grading.sqlite3</code>) and optional Supabase PostgreSQL cloud sync.</li>
+    </ul>
+
+    <h2 class="sub-title" style="margin-top: 4px; margin-bottom: 2px;">4.3 Exclusions</h2>
+    <ul style="margin-bottom: 0;">
+      <li style="margin-bottom: 2px;">University external exam fee payment gateways and biometric/RFID hardware attendance scanners.</li>
+      <li style="margin-bottom: 0;">Paid third-party cloud LLM APIs (intentionally excluded to guarantee zero API cost and full data privacy).</li>
+    </ul>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>3</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: METHODOLOGY & ALGORITHMS ==================== -->
+  <div class="page" style="font-size: 9.6pt; line-height: 1.32;">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">5. METHODOLOGY</h1>
+
+    <h2 class="sub-title">5.1 Design and Implementation Steps</h2>
+    <ol>
+      <li>
+        <strong>Database &amp; Schema Modeling:</strong> Designed normalized relational tables for <code>users</code>,
+        <code>departments</code>, <code>materials</code>, <code>queries</code>, <code>audit_logs</code>, and
+        <code>reset_codes</code> in SQLite, mirrored with RLS-protected schemas in <code>supabase-schema.sql</code>.
+      </li>
+      <li>
+        <strong>Unified Backend &amp; Auth Engineering:</strong> Built <code>campus360_server.py</code> (Port 5000)
+        using <code>ThreadingHTTPServer</code> with PBKDF2-SHA256 hashing, HMAC-SHA256 tokens, and multipart file
+        storage in <code>./uploads/</code>.
+      </li>
+      <li>
+        <strong>Role-Based Portal Development:</strong> Implemented <code>campus360-login.html</code>,
+        <code>campus360-student-profile.html</code>, <code>campus360-lecturer-portal.html</code>, and
+        <code>campus360-admin-portal.html</code> with responsive CSS3 and <code>localStorage</code> offline sync.
+      </li>
+      <li>
+        <strong>Local AI Grading Pipeline:</strong> Developed <code>grading_server.py</code> (Port 3001) to forward
+        rubrics and student responses to local Ollama (<code>127.0.0.1:11434</code>), enforcing score validation and
+        human-in-the-loop result publishing.
+      </li>
+      <li>
+        <strong>Testing &amp; Validation:</strong> Verified multi-role login, VTU-Circle note uploads, announcement
+        creation/deletion, query replies, and AI grading workflows end-to-end.
+      </li>
+    </ol>
+
+    <h2 class="sub-title">5.2 Technologies and Tools Used</h2>
+    <ul>
+      <li><strong>Frontend:</strong> HTML5, CSS3 (Glassmorphism, Responsive Grid, Light/Dark Themes), Vanilla JavaScript.</li>
+      <li><strong>Backend &amp; AI:</strong> Python 3.12 (<code>http.server</code>, <code>sqlite3</code>, <code>hmac</code>, <code>hashlib</code>), Ollama (<code>llama3.2</code>).</li>
+      <li><strong>Databases &amp; Cloud:</strong> SQLite 3 (<code>campus360.db</code>, <code>campus360-grading.sqlite3</code>), Supabase PostgreSQL &amp; Storage.</li>
+      <li><strong>Development Tools:</strong> Visual Studio Code, Git, Chrome/Edge DevTools.</li>
+    </ul>
+
+    <h2 class="sub-title">5.3 Core Algorithms Implemented</h2>
+
+    <div class="algo-box">
+      <div class="algo-title">Algorithm 1: PBKDF2-SHA256 &amp; HMAC-SHA256 Stateless Token Authentication</div>
+      <ol class="algo-steps">
+        <li><strong>Password Storage:</strong> Generate a 16-byte cryptographic salt; compute <code>digest = PBKDF2_HMAC('sha256', password, salt, 100000)</code> and store <code>"salt$digest"</code> in SQLite.</li>
+        <li><strong>Credential Verification:</strong> On <code>POST /api/login</code>, recompute PBKDF2 digest using the stored salt and compare via constant-time <code>hmac.compare_digest()</code> to prevent timing attacks.</li>
+        <li><strong>Token Generation:</strong> Encode <code>{uid, role, email, exp: now + 7 days}</code> in Base64url (<code>b64</code>); compute <code>sig = HMAC_SHA256(TOKEN_SECRET, b64)</code> and return <code>"b64.sig"</code>.</li>
+        <li><strong>Request Authorization:</strong> Recompute expected HMAC signature, verify with <code>compare_digest()</code>, check <code>exp &ge; current_time</code>, and enforce role-based access (Admin/Lecturer/Student).</li>
+      </ol>
+    </div>
+
+    <div class="algo-box">
+      <div class="algo-title">Algorithm 2: Local AI Rubric Grading &amp; Standing Classification</div>
+      <ol class="algo-steps">
+        <li><strong>Input Validation:</strong> Verify caller role &isin; <code>{lecturer, admin}</code>, normalize <code>usn</code> and <code>subject</code>, and enforce <code>1 &le; maxScore &le; 1000</code>.</li>
+        <li><strong>Local LLM Inference:</strong> Construct a structured JSON prompt containing the rubric, <code>maxScore</code>, and student response; send to local Ollama (<code>127.0.0.1:11434</code>, model <code>llama3.2</code>).</li>
+        <li><strong>Bound Enforcement:</strong> Parse <code>suggestedScore</code> and <code>feedback</code> from model JSON; clamp/validate <code>0 &le; score &le; maxScore</code> and discard any model-generated standing labels.</li>
+        <li><strong>Human Review &amp; Standing Calculation:</strong> Lecturer/Admin reviews and publishes via <code>POST /api/marks</code>. Server computes <code>ratio = score / maxScore</code>: <strong>Distinction</strong> if <code>ratio &ge; 0.8</code>, <strong>Good</strong> if <code>ratio &ge; 0.6</code>, else <strong>Needs Focus</strong>, then upserts by <code>(usn, subject, assessment)</code>.</li>
+      </ol>
+    </div>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>4</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 5: SYSTEM ARCHITECTURE & DATA FLOW DIAGRAMS ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">6. SYSTEM ARCHITECTURE &amp; DIAGRAMS</h1>
+
+    <h2 class="sub-title">6.1 Architectural Block Diagram</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 760 190" width="100%" style="height: 52mm; display: block; font-family: Arial, Helvetica, sans-serif;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#444444" />
+          </marker>
+        </defs>
+
+        <!-- Left Role Portals -->
+        <rect x="12" y="12" width="155" height="44" rx="8" fill="#eef6ff" stroke="#5b9bd5" stroke-width="1.4" />
+        <text x="89" y="31" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a1a1a">Student Portal</text>
+        <text x="89" y="45" text-anchor="middle" font-size="8.5" fill="#444444">(Notes, Marks, Queries)</text>
+
+        <rect x="12" y="72" width="155" height="44" rx="8" fill="#eef6ff" stroke="#5b9bd5" stroke-width="1.4" />
+        <text x="89" y="91" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a1a1a">Lecturer Portal</text>
+        <text x="89" y="105" text-anchor="middle" font-size="8.5" fill="#444444">(Attendance, Announcements)</text>
+
+        <rect x="12" y="132" width="155" height="44" rx="8" fill="#eef6ff" stroke="#5b9bd5" stroke-width="1.4" />
+        <text x="89" y="151" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a1a1a">Admin Portal</text>
+        <text x="89" y="165" text-anchor="middle" font-size="8.5" fill="#444444">(Users, Depts, Audit Logs)</text>
+
+        <!-- Auth / API Gateway -->
+        <rect x="208" y="45" width="142" height="98" rx="10" fill="#f3f4f6" stroke="#7c8594" stroke-width="1.4" />
+        <text x="279" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1a1a1a">Auth &amp; REST API</text>
+        <text x="279" y="88" text-anchor="middle" font-size="8.5" fill="#444444">HMAC Token + PBKDF2</text>
+        <text x="279" y="104" text-anchor="middle" font-size="8.5" fill="#444444">campus360_server (:5000)</text>
+        <text x="279" y="120" text-anchor="middle" font-size="8.5" fill="#444444">grading_server (:3001)</text>
+
+        <!-- Dashed Core Processing Group -->
+        <rect x="382" y="10" width="198" height="168" rx="12" fill="#fffaf7" stroke="#d97757" stroke-width="1.3" stroke-dasharray="5,4" />
+
+        <rect x="398" y="20" width="166" height="44" rx="8" fill="#ffffff" stroke="#888888" stroke-width="1.2" />
+        <text x="481" y="39" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">Unified Campus API</text>
+        <text x="481" y="53" text-anchor="middle" font-size="8.5" fill="#444444">(Users, Materials, Queries)</text>
+
+        <rect x="398" y="74" width="166" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" />
+        <text x="481" y="93" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">AI Grading Engine</text>
+        <text x="481" y="107" text-anchor="middle" font-size="8.5" fill="#444444">(Rubric + Score Validation)</text>
+
+        <rect x="398" y="128" width="166" height="40" rx="8" fill="#f3f0ff" stroke="#7c3aed" stroke-width="1.2" />
+        <text x="481" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">Local Ollama LLM</text>
+        <text x="481" y="159" text-anchor="middle" font-size="8.5" fill="#444444">(llama3.2 @ 127.0.0.1:11434)</text>
+
+        <!-- Right Storage Boxes -->
+        <rect x="612" y="20" width="136" height="46" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4" />
+        <text x="680" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">SQLite Storage</text>
+        <text x="680" y="54" text-anchor="middle" font-size="8.5" fill="#444444">(campus360.db + Uploads)</text>
+
+        <rect x="612" y="76" width="136" height="44" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4" />
+        <text x="680" y="95" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">Grading SQLite DB</text>
+        <text x="680" y="109" text-anchor="middle" font-size="8.5" fill="#444444">(campus360-grading.sqlite3)</text>
+
+        <rect x="612" y="130" width="136" height="40" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.4" />
+        <text x="680" y="147" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">Supabase Cloud</text>
+        <text x="680" y="160" text-anchor="middle" font-size="8.5" fill="#444444">(Optional Postgres + RLS)</text>
+
+        <!-- Arrows -->
+        <line x1="167" y1="34" x2="206" y2="73" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+        <line x1="167" y1="94" x2="206" y2="94" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+        <line x1="167" y1="154" x2="206" y2="115" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+
+        <line x1="350" y1="76" x2="396" y2="44" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+        <line x1="350" y1="106" x2="396" y2="96" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+
+        <line x1="481" y1="118" x2="481" y2="126" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+
+        <line x1="564" y1="42" x2="610" y2="42" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+        <line x1="564" y1="96" x2="610" y2="98" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow)" />
+        <line x1="564" y1="54" x2="610" y2="146" stroke="#444444" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrow)" />
+      </svg>
+    </div>
+    <div class="diagram-caption">Figure 6.1: Architectural Block Diagram of CAMPUS360 Unified Portal &amp; Local AI Grading System.</div>
+
+    <h2 class="sub-title">6.2 Local AI Grading &amp; Human-in-the-Loop Data Flow Diagram</h2>
+    <div class="diagram-box">
+      <svg viewBox="0 0 760 155" width="100%" style="height: 44mm; display: block; font-family: Arial, Helvetica, sans-serif;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#444444" />
+          </marker>
+        </defs>
+
+        <!-- Step 1 -->
+        <rect x="12" y="20" width="128" height="54" rx="8" fill="#eef6ff" stroke="#5b9bd5" stroke-width="1.4" />
+        <text x="76" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">1. Lecturer / Admin</text>
+        <text x="76" y="54" text-anchor="middle" font-size="8" fill="#444444">Submits Rubric &amp;</text>
+        <text x="76" y="65" text-anchor="middle" font-size="8" fill="#444444">Student Response</text>
+
+        <!-- Step 2 -->
+        <rect x="166" y="20" width="134" height="54" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4" />
+        <text x="233" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">2. grading_server.py</text>
+        <text x="233" y="54" text-anchor="middle" font-size="8" fill="#444444">POST /api/grade/suggest</text>
+        <text x="233" y="65" text-anchor="middle" font-size="8" fill="#444444">Validates Role &amp; Bounds</text>
+
+        <!-- Step 3 -->
+        <rect x="326" y="20" width="134" height="54" rx="8" fill="#f3f0ff" stroke="#7c3aed" stroke-width="1.4" />
+        <text x="393" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">3. Ollama (llama3.2)</text>
+        <text x="393" y="54" text-anchor="middle" font-size="8" fill="#444444">Local Inference (:11434)</text>
+        <text x="393" y="65" text-anchor="middle" font-size="8" fill="#444444">Returns Score + Feedback</text>
+
+        <!-- Step 4 -->
+        <rect x="486" y="20" width="126" height="54" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />
+        <text x="549" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">4. Faculty Review</text>
+        <text x="549" y="54" text-anchor="middle" font-size="8" fill="#444444">Edits / Approves Score</text>
+        <text x="549" y="65" text-anchor="middle" font-size="8" fill="#444444">Human-in-the-Loop</text>
+
+        <!-- Step 5 -->
+        <rect x="638" y="20" width="110" height="54" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4" />
+        <text x="693" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">5. Publish Marks</text>
+        <text x="693" y="54" text-anchor="middle" font-size="8" fill="#444444">Standing Computed</text>
+        <text x="693" y="65" text-anchor="middle" font-size="8" fill="#444444">&amp; Saved to SQLite</text>
+
+        <!-- Bottom Feedback / Student Box -->
+        <rect x="210" y="102" width="340" height="40" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.3" />
+        <text x="380" y="120" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">6. Student Marks &amp; Results Tab (GET /api/marks)</text>
+        <text x="380" y="133" text-anchor="middle" font-size="8.2" fill="#444444">Displays Approved Score, Feedback &amp; Standing (Distinction / Good / Needs Focus)</text>
+
+        <!-- Arrows -->
+        <line x1="140" y1="47" x2="164" y2="47" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow2)" />
+        <line x1="300" y1="47" x2="324" y2="47" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow2)" />
+        <line x1="460" y1="47" x2="484" y2="47" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow2)" />
+        <line x1="612" y1="47" x2="636" y2="47" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow2)" />
+
+        <path d="M 693 74 L 693 122 L 552 122" fill="none" stroke="#444444" stroke-width="1.3" marker-end="url(#arrow2)" />
+      </svg>
+    </div>
+    <div class="diagram-caption">Figure 6.2: Data Flow Diagram of Privacy-Preserving Local AI Grading &amp; Result Publishing.</div>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>5</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 6: HARDWARE, SOFTWARE & DATABASE REQUIREMENTS ==================== -->
+  <div class="page" style="font-size: 9.6pt; line-height: 1.32;">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">7. HARDWARE AND SOFTWARE REQUIREMENTS (TENTATIVE)</h1>
+    <table style="font-size: 9pt; line-height: 1.28;">
+      <thead>
+        <tr>
+          <th style="width: 8%;">Sl. No.</th>
+          <th style="width: 21%;">Component / Tool</th>
+          <th style="width: 37%;">Specification</th>
+          <th style="width: 34%;">Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center bold">1</td>
+          <td class="bold">Server / Host Machine</td>
+          <td>x86_64/ARM64 CPU, 8 GB+ RAM (16 GB recommended for LLM), 10 GB free disk</td>
+          <td>Hosts Python servers, SQLite databases, and local Ollama inference</td>
+        </tr>
+        <tr>
+          <td class="center bold">2</td>
+          <td class="bold">Client Device</td>
+          <td>Desktop, Laptop, Tablet, or Smartphone with modern web browser</td>
+          <td>Accesses Student, Lecturer, and Admin portals responsively</td>
+        </tr>
+        <tr>
+          <td class="center bold">3</td>
+          <td class="bold">Backend Runtime</td>
+          <td>Python 3.10+ (<code>http.server</code>, <code>sqlite3</code>, standard library)</td>
+          <td>Runs <code>campus360_server.py</code> (:5000) &amp; <code>grading_server.py</code> (:3001)</td>
+        </tr>
+        <tr>
+          <td class="center bold">4</td>
+          <td class="bold">Local AI Engine</td>
+          <td>Ollama runtime with <code>llama3.2</code> model (<code>127.0.0.1:11434</code>)</td>
+          <td>Generates private, on-premise rubric-based grading suggestions</td>
+        </tr>
+        <tr>
+          <td class="center bold">5</td>
+          <td class="bold">Local Database</td>
+          <td>SQLite 3 (<code>campus360.db</code> &amp; <code>campus360-grading.sqlite3</code>)</td>
+          <td>Persists users, materials, queries, audit logs, and grading marks</td>
+        </tr>
+        <tr>
+          <td class="center bold">6</td>
+          <td class="bold">Cloud Backend (Opt.)</td>
+          <td>Supabase (PostgreSQL + RLS + Storage Bucket)</td>
+          <td>Optional cloud synchronization and cross-device file hosting</td>
+        </tr>
+        <tr>
+          <td class="center bold">7</td>
+          <td class="bold">Frontend Stack</td>
+          <td>HTML5, CSS3 (Glassmorphism), Vanilla JavaScript (ES6+)</td>
+          <td>Zero-build interactive UI with offline <code>localStorage</code> sync</td>
+        </tr>
+        <tr>
+          <td class="center bold">8</td>
+          <td class="bold">IDE &amp; Versioning</td>
+          <td>Visual Studio Code, Git, Chrome/Edge DevTools</td>
+          <td>Source editing, version control, and UI/API debugging</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title" style="margin-top: 10px;">7.1 Database Schema Overview</h2>
+    <table style="font-size: 8.8pt; line-height: 1.25;">
+      <thead>
+        <tr>
+          <th style="width: 20%;">Database</th>
+          <th style="width: 22%;">Table Name</th>
+          <th style="width: 58%;">Key Attributes &amp; Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center bold" rowspan="5"><code>campus360.db</code><br>(SQLite)</td>
+          <td class="bold"><code>users</code></td>
+          <td><code>id, full_name, username, email, password_hash, role, department, student_id, staff_id, semester, section</code></td>
+        </tr>
+        <tr>
+          <td class="bold"><code>departments</code></td>
+          <td><code>id, name, hod_name, created_at</code> &mdash; Academic department &amp; HOD registry</td>
+        </tr>
+        <tr>
+          <td class="bold"><code>materials</code></td>
+          <td><code>id, uploaded_by, branch, scheme, semester, subject_code, module, doc_type, title, file_path, external_url</code></td>
+        </tr>
+        <tr>
+          <td class="bold"><code>queries</code></td>
+          <td><code>id, student_id, usn, subject, question, reply, created_at</code> &mdash; Student-faculty Q&amp;A</td>
+        </tr>
+        <tr>
+          <td class="bold"><code>audit_logs</code> &amp; <code>reset_codes</code></td>
+          <td><code>actor_id, action, created_at</code> (Admin audit trail) and OTP <code>email, code, expires_at</code></td>
+        </tr>
+        <tr>
+          <td class="center bold"><code>campus360-grading.sqlite3</code></td>
+          <td class="bold"><code>marks</code></td>
+          <td><code>id, usn, student_name, subject, assessment, score, max_score, standing, feedback, approved_by</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>6</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 7: EXPECTED OUTCOME & WEEK-WISE TIMELINE ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">8. EXPECTED OUTCOME</h1>
+    <p>Upon completion of the project, the expected deliverables and benefits include:</p>
+    <ul>
+      <li>
+        <strong>Unified Role-Based Campus Portal:</strong> A responsive, glassmorphic web application seamlessly
+        connecting Students, Lecturers, and Administrators under a single authenticated platform.
+      </li>
+      <li>
+        <strong>Streamlined Academic Operations:</strong> Real-time publishing and management (including deletion) of
+        announcements, VTU-Circle module-wise study notes, attendance records, assignments, and IA marks.
+      </li>
+      <li>
+        <strong>Privacy-Preserving AI Grading:</strong> Automated rubric-based grading recommendations powered by local
+        Ollama (<code>llama3.2</code>), with mandatory faculty review and zero external AI API costs.
+      </li>
+      <li>
+        <strong>Robust Security &amp; Auditability:</strong> PBKDF2-SHA256 password hashing, HMAC-signed session tokens,
+        role-isolated endpoints, and complete administrative audit trails.
+      </li>
+      <li>
+        <strong>High Institutional Feasibility:</strong> Lightweight Python + SQLite architecture requiring zero paid
+        software licenses, making it immediately deployable for college departments.
+      </li>
+    </ul>
+
+    <h1 class="section-title" style="margin-top: 12px;">9. TIMELINE (WEEK-WISE PLAN OF EXECUTION)</h1>
+    <p>The tentative week-wise plan of execution for the project across the 5-week schedule is shown below:</p>
+
+    <table style="font-size: 9pt;">
+      <thead>
+        <tr>
+          <th style="width: 12%;">Phase</th>
+          <th style="width: 43%;">Milestone / Project Activity</th>
+          <th style="width: 9%;">Week 1</th>
+          <th style="width: 9%;">Week 2</th>
+          <th style="width: 9%;">Week 3</th>
+          <th style="width: 9%;">Week 4</th>
+          <th style="width: 9%;">Week 5</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center bold">Phase I</td>
+          <td>Requirement analysis, VTU workflow study, and SQLite/Supabase schema design</td>
+          <td class="center bold">&#10003;</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+        </tr>
+        <tr>
+          <td class="center bold">Phase II</td>
+          <td>Python unified backend (<code>campus360_server.py</code>), PBKDF2/HMAC auth, and login/reset UI</td>
+          <td class="center"></td>
+          <td class="center bold">&#10003;</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+        </tr>
+        <tr>
+          <td class="center bold">Phase III</td>
+          <td>Student, Lecturer, and Admin portal UIs with glassmorphic themes &amp; offline sync</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center bold">&#10003;</td>
+          <td class="center"></td>
+          <td class="center"></td>
+        </tr>
+        <tr>
+          <td class="center bold">Phase IV</td>
+          <td>VTU-Circle notes library, announcements (publish/delete), queries, and Ollama AI grading API</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center bold">&#10003;</td>
+          <td class="center"></td>
+        </tr>
+        <tr>
+          <td class="center bold">Phase V</td>
+          <td>End-to-end multi-role testing, security verification, and final documentation</td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center"></td>
+          <td class="center bold">&#10003;</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>7</span>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 8: REFERENCES ==================== -->
+  <div class="page">
+    <div class="page-header">
+      <span class="proj-title">CAMPUS360</span>
+      <span class="acad-year">2025-26</span>
+    </div>
+
+    <h1 class="section-title">10. REFERENCES</h1>
+    <p class="ref-intro">
+      The following literature, technical documentation, and institutional guidelines were referred to for the
+      conceptualization, system architecture, and implementation of the CAMPUS360 project:
+    </p>
+
+    <ol class="ref-list">
+      <li>
+        Python Software Foundation, &ldquo;Python 3.12 Standard Library Documentation: <code>http.server</code>,
+        <code>sqlite3</code>, <code>hmac</code>, and <code>hashlib</code>,&rdquo; <em>Python Technical Documentation</em>, 2024.
+      </li>
+      <li>
+        National Institute of Standards and Technology (NIST), &ldquo;Recommendation for Password-Based Key Derivation
+        (PBKDF2),&rdquo; <em>NIST Special Publication 800-132</em>, Gaithersburg, MD, USA.
+      </li>
+      <li>
+        Ollama Team, &ldquo;Ollama Local Large Language Model Runtime &amp; Llama 3.2 REST API Reference,&rdquo;
+        <em>Ollama Documentation</em>, 2024.
+      </li>
+      <li>
+        Supabase Inc., &ldquo;PostgreSQL Row-Level Security (RLS), Authentication, and Storage Architecture,&rdquo;
+        <em>Supabase Technical Guides</em>, 2024.
+      </li>
+      <li>
+        R. K. Sharma and S. Nair, &ldquo;Design of Role-Based Academic Management Systems with Automated Assessment
+        Support for Higher Education,&rdquo; <em>International Journal of Computer Applications</em>, vol. 184, no. 12,
+        pp. 25&ndash;31, 2023.
+      </li>
+      <li>
+        Visvesvaraya Technological University, &ldquo;Guidelines for Project Synopsis and Dissertation for Bachelor of
+        Engineering,&rdquo; <em>VTU Academic Regulations</em>, Belagavi, 2024.
+      </li>
+    </ol>
+
+    <div class="page-footer">
+      <span>Department of CSE, KIT Mangalore</span>
+      <span>8</span>
+    </div>
+  </div>
+
+</body>
+</html>

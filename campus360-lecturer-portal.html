@@ -1168,6 +1168,11 @@
           <input id="search" class="glass-input grow" placeholder="Search Name or USN..." oninput="loadStudents()">
           <select id="branch" class="glass-select compact" onchange="loadStudents()">
             <option value="">All Branches</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="EC">EC</option>
+            <option value="AIML">AIML</option>
+            <option value="CSDS">CSDS</option>
+            <option value="Aeronautics">Aeronautics</option>
           </select>
           <select id="section" class="glass-select compact" onchange="loadStudents()">
             <option value="">All Sections</option>
@@ -3104,7 +3109,7 @@
             seen.set(code, {
               code,
               subjectName: m.subjectName || code,
-              branch: m.branch || 'CSE-ISE',
+              branch: m.branch || 'Computer Science',
               scheme: m.scheme || '2022 Scheme',
               sem: String(m.sem || '3')
             });
@@ -3141,7 +3146,7 @@
       window.prefillNextModule = function (id) {
         const m = state.materials.find((x) => Number(x.id) === Number(id));
         if (!m) return;
-        document.getElementById('matBranch').value = m.branch || 'CSE-ISE';
+        document.getElementById('matBranch').value = m.branch || 'Computer Science';
         document.getElementById('matScheme').value = m.scheme || '2022 Scheme';
         document.getElementById('matSem').value = String(m.sem || '3');
         document.getElementById('matSub').value = m.subject || '';
@@ -3189,7 +3194,7 @@
               <h3>${esc(m.title)}</h3>
               <p>
                 <strong>${esc(m.subject)}</strong>${m.subjectName ? ` (${esc(m.subjectName)})` : ''} &bull;
-                ${esc(m.branch || 'CSE-ISE')} &bull; ${esc(m.scheme || '2022 Scheme')} &bull; Sem ${esc(m.sem || '3')} &bull;
+                ${esc(m.branch || 'Computer Science')} &bull; ${esc(m.scheme || '2022 Scheme')} &bull; Sem ${esc(m.sem || '3')} &bull;
                 ${esc(m.externalUrl ? 'External Link' : (m.file_path || 'Attached document'))}
               </p>
             </div>

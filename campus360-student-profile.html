@@ -2009,13 +2009,11 @@
 
       // 7. VTU-Circle Style Notes (Branch -> Scheme -> Semester -> Subject -> Modules)
       const VTU_BRANCHES = [
-        { id: 'First Year', label: 'First Year', desc: 'Physics & Chemistry Cycles (Sem 1–2)' },
-        { id: 'CSE-ISE', label: 'CSE & ISE', desc: 'Computer Science & Information Science' },
-        { id: 'AIML-DS', label: 'AIML & DS', desc: 'AI, Machine Learning & Data Science' },
-        { id: 'ECE', label: 'ECE', desc: 'Electronics & Communication Engineering' },
-        { id: 'EEE', label: 'EEE', desc: 'Electrical & Electronics Engineering' },
-        { id: 'Mech', label: 'Mechanical', desc: 'Mechanical Engineering' },
-        { id: 'Civil', label: 'Civil', desc: 'Civil Engineering' }
+        { id: 'Computer Science', label: 'Computer Science', desc: 'Computer Science & Engineering' },
+        { id: 'EC', label: 'EC', desc: 'Electronics & Communication Engineering' },
+        { id: 'AIML', label: 'AIML', desc: 'Artificial Intelligence & Machine Learning' },
+        { id: 'CSDS', label: 'CSDS', desc: 'Computer Science & Data Science' },
+        { id: 'Aeronautics', label: 'Aeronautics', desc: 'Aeronautical Engineering' }
       ];
       const VTU_SCHEMES = ['2025 Scheme', '2022 Scheme', '2021 Scheme'];
       const VTU_MODULES = ['Module 1', 'Module 2', 'Module 3', 'Module 4', 'Module 5'];
@@ -2028,7 +2026,7 @@
         const subjectName = String(m.subjectName || m.subject_name || m.subject || code).trim();
         return {
           id: m.id || ('mat-' + code + '-' + (m.title || '')),
-          branch: m.branch || 'CSE-ISE',
+          branch: m.branch || 'Computer Science',
           scheme: m.scheme || '2022 Scheme',
           sem: semNum,
           code,
@@ -2226,7 +2224,7 @@
         // Level 2: Choose Scheme & Semester (VTU Circle Purple 2-col Semester Cards)
         if (!vtuNav.sem) {
           const schemeNotes = vtuNav.scheme === 'All' ? branchNotes : branchNotes.filter((n) => n.scheme === vtuNav.scheme);
-          const sems = vtuNav.branch === 'First Year' ? ['1', '2'] : ['3', '4', '5', '6', '7', '8'];
+          const sems = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
           stage.innerHTML = `
             <div class="vtu-section-banner">

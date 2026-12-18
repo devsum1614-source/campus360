@@ -1537,7 +1537,13 @@
           email: ''
         },
         users: [],
-        departments: [],
+        departments: [
+          { id: 1, name: 'Computer Science', hod: '' },
+          { id: 2, name: 'EC', hod: '' },
+          { id: 3, name: 'AIML', hod: '' },
+          { id: 4, name: 'CSDS', hod: '' },
+          { id: 5, name: 'Aeronautics', hod: '' }
+        ],
         auditLogs: [],
         notifications: [],
         timetable: [],
@@ -1549,7 +1555,12 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+            const parsed = JSON.parse(raw);
+            const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+            if (!Array.isArray(merged.departments) || merged.departments.length === 0) {
+              merged.departments = JSON.parse(JSON.stringify(DEFAULT_STATE.departments));
+            }
+            return merged;
           }
         } catch (_) {}
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -2462,7 +2473,7 @@
             const data = await res.json();
             if (data.admin) state.admin = Object.assign(state.admin, data.admin);
             if (Array.isArray(data.users)) state.users = data.users;
-            if (Array.isArray(data.departments)) state.departments = data.departments;
+            if (Array.isArray(data.departments) && data.departments.length > 0) state.departments = data.departments;
             if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
             document.getElementById('apiModeBadge').textContent = 'Live API';
             document.getElementById('apiModeBadge').className = 'pill-ok';

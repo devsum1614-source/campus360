@@ -19,6 +19,6 @@
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript
 - **Cloud Backend (Live Site):** Supabase (Auth, PostgreSQL with RLS, Storage)
 - **Local Server (Optional):** Python `campus360_server.py` + SQLite (`campus360.db`)
-- **Local AI Grading (Optional):** Python `grading_server.py` + Ollama (`llama3.2`)
+- **AI Grading & Bulk Result Publisher:** Python `grading_server.py` + `g4f` (`g4f-working` zero-auth providers with automatic fallback)
 
 For detailed architecture and setup notes, see [`CAMPUS360-PROJECT-INFO.md`](CAMPUS360-PROJECT-INFO.md) and [`AI-GRADING-SETUP.md`](AI-GRADING-SETUP.md).

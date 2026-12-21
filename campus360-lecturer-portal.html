@@ -1335,10 +1335,72 @@
     <section class="tab-panel" id="panel-3">
       <div class="glass-panel section-card" style="margin-bottom:20px;">
         <div class="section-title">
-          <h2>AI Grading Assistant</h2>
-          <span class="mini-badge">Local AI • Review before publishing</span>
+          <h2>AI Bulk Class Result Publisher</h2>
+          <span class="mini-badge">g4f AI • Auto-assign to every student</span>
         </div>
-        <p style="color:var(--ink-500);margin-bottom:12px;">Fill in the student, subject, assessment, and maximum marks in the result form below. Add the response and optional rubric here. AI only suggests a score; nothing is saved until you review and publish it.</p>
+        <p style="color:var(--ink-500);margin-bottom:12px;">Upload a single class result file (<strong>CSV, Excel .xlsx, PDF, TXT, or JSON</strong>) containing all students' marks. The g4f AI automatically extracts each student's USN, subject, score, and remarks and publishes every result directly to the student it belongs to.</p>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="lecturerBulkFile">All-Students Result File (CSV / XLSX / PDF / TXT / JSON) *</label>
+            <input id="lecturerBulkFile" class="glass-input" type="file" accept=".csv,.tsv,.txt,.json,.pdf,.xlsx,.xlsm">
+          </div>
+          <div class="form-field">
+            <label for="lecturerBulkAssessment">Default Assessment (if not in file)</label>
+            <select id="lecturerBulkAssessment" class="glass-select">
+              <option value="IA1">IA-1</option>
+              <option value="IA2">IA-2</option>
+              <option value="IA3">IA-3</option>
+              <option value="Quiz">Quiz</option>
+              <option value="Assignment">Assignment Marks</option>
+              <option value="Final IA">Final IA Result</option>
+              <option value="Semester Result">Official Semester Result</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="lecturerBulkSubject">Default Subject Code (optional)</label>
+            <input id="lecturerBulkSubject" class="glass-input" placeholder="e.g. BCS304">
+          </div>
+          <div class="form-field">
+            <label for="lecturerBulkSubjectName">Default Subject Name (optional)</label>
+            <input id="lecturerBulkSubjectName" class="glass-input" placeholder="e.g. Data Structures &amp; Applications">
+          </div>
+        </div>
+        <div class="form-field" style="max-width:240px;">
+          <label for="lecturerBulkMaxScore">Default Max Marks</label>
+          <input id="lecturerBulkMaxScore" class="glass-input" type="number" min="1" max="1000" value="30">
+        </div>
+        <div class="inline-actions" style="flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn-primary" id="lecturerBulkAutoPublishBtn" onclick="Campus360Grading.processBulkResultFile('lecturer', true)">AI Extract &amp; Publish to All Students</button>
+          <button type="button" class="btn-glass" id="lecturerBulkExtractBtn" onclick="Campus360Grading.processBulkResultFile('lecturer', false)">Preview AI Extraction First</button>
+          <span class="mini-badge" id="lecturerBulkStatus" role="status" aria-live="polite">Checking g4f AI…</span>
+        </div>
+        <div id="lecturerBulkPreviewWrap" hidden style="margin-top:16px;">
+          <div class="section-title" style="margin-bottom:8px;">
+            <h3 style="font-size:15px;">Extracted Student Results</h3>
+            <div class="inline-actions">
+              <span class="mini-badge" id="lecturerBulkPreviewCount">0 Extracted</span>
+              <button type="button" class="btn-primary btn-sm" id="lecturerBulkPublishBtn" onclick="Campus360Grading.publishBulkPreview('lecturer')">Publish All to Students</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>USN</th><th>Student</th><th>Subject</th><th>Assessment</th><th>Score</th><th>Standing</th><th>Feedback</th></tr>
+              </thead>
+              <tbody id="lecturerBulkPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel section-card" style="margin-bottom:20px;">
+        <div class="section-title">
+          <h2>AI Grading Assistant (Single Response)</h2>
+          <span class="mini-badge">g4f AI • Review before publishing</span>
+        </div>
+        <p style="color:var(--ink-500);margin-bottom:12px;">Fill in the student, subject, assessment, and maximum marks in the result form below. Add the response and optional rubric here. g4f AI suggests a score; nothing is saved until you review and publish it.</p>
         <div class="form-field">
           <label for="lecturerRubric">Assessment rubric (optional)</label>
           <textarea id="lecturerRubric" class="glass-input" rows="3" maxlength="10000" placeholder="Paste the rubric or marking criteria"></textarea>

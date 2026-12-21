@@ -1144,13 +1144,67 @@
     <!-- TAB 4: AI-ASSISTED GRADING AND PERSISTED RESULTS                    -->
     <!-- =================================================================== -->
     <section class="tab-panel" id="panel-4">
+      <div class="glass-panel section-card" style="margin-bottom:20px;">
+        <div class="section-title">
+          <h2>AI Bulk Class Result Publisher</h2>
+          <span class="mini-badge">g4f AI • Auto-assign to every student</span>
+        </div>
+        <p style="color:var(--ink-500);margin-bottom:12px;">Upload a class result file (<strong>CSV, Excel .xlsx, PDF, TXT, or JSON</strong>) with all students' results. g4f AI parses each student's USN, marks, and remarks and publishes them directly to the respective students.</p>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="adminBulkFile">All-Students Result File (CSV / XLSX / PDF / TXT / JSON) *</label>
+            <input id="adminBulkFile" class="glass-input" type="file" accept=".csv,.tsv,.txt,.json,.pdf,.xlsx,.xlsm">
+          </div>
+          <div class="form-field">
+            <label for="adminBulkAssessment">Default Assessment</label>
+            <input id="adminBulkAssessment" class="glass-input" value="IA1" placeholder="e.g. IA1 or Semester Result">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="adminBulkSubject">Default Subject Code (optional)</label>
+            <input id="adminBulkSubject" class="glass-input" placeholder="e.g. BCS304">
+          </div>
+          <div class="form-field">
+            <label for="adminBulkSubjectName">Default Subject Name (optional)</label>
+            <input id="adminBulkSubjectName" class="glass-input" placeholder="e.g. Data Structures &amp; Applications">
+          </div>
+        </div>
+        <div class="form-field" style="max-width:240px;">
+          <label for="adminBulkMaxScore">Default Max Marks</label>
+          <input id="adminBulkMaxScore" class="glass-input" type="number" min="1" max="1000" value="30">
+        </div>
+        <div class="inline-actions" style="flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn-primary" id="adminBulkAutoPublishBtn" onclick="Campus360Grading.processBulkResultFile('admin', true)">AI Extract &amp; Publish to All Students</button>
+          <button type="button" class="btn-glass" id="adminBulkExtractBtn" onclick="Campus360Grading.processBulkResultFile('admin', false)">Preview AI Extraction First</button>
+          <span class="mini-badge" id="adminBulkStatus" role="status" aria-live="polite">Checking g4f AI…</span>
+        </div>
+        <div id="adminBulkPreviewWrap" hidden style="margin-top:16px;">
+          <div class="section-title" style="margin-bottom:8px;">
+            <h3 style="font-size:15px;">Extracted Student Results</h3>
+            <div class="inline-actions">
+              <span class="mini-badge" id="adminBulkPreviewCount">0 Extracted</span>
+              <button type="button" class="btn-primary btn-sm" id="adminBulkPublishBtn" onclick="Campus360Grading.publishBulkPreview('admin')">Publish All to Students</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>USN</th><th>Student</th><th>Subject</th><th>Assessment</th><th>Score</th><th>Standing</th><th>Feedback</th></tr>
+              </thead>
+              <tbody id="adminBulkPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div class="two-col-asym">
         <div class="glass-panel section-card">
           <div class="section-title">
             <h2>AI Grading Assistant</h2>
-            <span class="mini-badge">Local AI • Admin publishing</span>
+            <span class="mini-badge">g4f AI • Admin publishing</span>
           </div>
-          <p style="color:var(--ink-500);margin-bottom:14px;">Generate a suggestion with local Ollama, then review or edit the score and feedback before publishing. You can also enter a score manually when AI is unavailable.</p>
+          <p style="color:var(--ink-500);margin-bottom:14px;">Generate a suggestion with g4f AI (zero-auth), then review or edit the score and feedback before publishing. You can also enter a score manually when AI is unavailable.</p>
           <div class="form-field">
             <label for="adminGradeUsn">Student USN *</label>
             <input id="adminGradeUsn" class="glass-input" placeholder="e.g. 1RV23CS001">

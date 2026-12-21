@@ -1,50 +1,46 @@
-# CAMPUS360 local AI grading
+# CAMPUS360 AI Grading & Bulk Class Result Publisher (`g4f-working`)
 
-The grading API stores lecturer/admin-approved marks in a local SQLite database and asks a local Ollama model for suggestions. Student response text is sent only to the Ollama service configured on the same machine; this feature does not use a paid or hosted AI API.
+The grading API stores lecturer/admin-approved marks in a local SQLite database (`campus360-grading.sqlite3`) and uses **zero-auth `g4f` (`g4f-working`)** providers (`AgentTools/auto`, `Cloudflare/llama-3.3-70b`, `Cloudflare/gpt-oss-20b`, etc.) with automatic fallback—no Ollama installation and no paid API keys required.
+
+## Features
+
+1. **AI Bulk Class Result Publisher** (`POST /api/results/bulk-ai` & `POST /api/marks/bulk`)
+   - Upload a single class result file (**CSV, Excel `.xlsx`, PDF, TXT, or JSON**) containing all students' marks.
+   - `g4f` AI extracts every student's USN, student name, subject, assessment, score, max score, and remarks, validates each score, computes standing (`>= 80%` Distinction, `>= 60%` Good, `< 60%` Needs Focus), and publishes each result directly to the student it belongs to.
+   - Supports 1-click **AI Extract & Publish to All Students** or 2-step **Preview AI Extraction First** -> **Publish All to Students**.
+2. **Single-Response AI Grading Assistant** (`POST /api/grade/suggest`)
+   - Suggests a score and evidence-based feedback from a rubric and student response for lecturer/admin review before publishing.
+3. **Student Portal Visibility**
+   - Every published result (score, standing, AI-assisted review feedback, and any attached marks card) immediately appears in the **Student Portal -> Marks & Results** tab filtered to that student's USN.
 
 ## Setup
 
 1. Install Python 3.10 or later.
-2. Install Ollama from [ollama.com](https://ollama.com/) and start its local service.
-3. Pull a model, for example:
+2. Install dependencies:
 
    ```powershell
-   ollama pull llama3.2
+   pip install g4f openpyxl pypdf
    ```
 
-4. In this folder, start the grading API:
+3. Start the grading API (`127.0.0.1:3001`):
 
    ```powershell
    python grading_server.py
    ```
 
-5. In a second terminal in this folder, serve the portal pages over localhost:
+4. Start the main CAMPUS360 server (`127.0.0.1:5000`):
 
    ```powershell
-   python -m http.server 5500
+   python campus360_server.py
    ```
 
-6. Open the Lecturer or Admin portal at `http://localhost:5500/campus360-lecturer-portal.html` or `http://localhost:5500/campus360-admin-portal.html` and use **AI Grading**. The API listens only on `127.0.0.1:3001`; its database is created as `campus360-grading.sqlite3` beside the server on first start.
+5. Open `http://127.0.0.1:5000/campus360-lecturer-portal.html`, `http://127.0.0.1:5000/campus360-admin-portal.html`, or `http://127.0.0.1:5000/campus360-student-profile.html`.
 
-Optional environment settings:
+Optional environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama endpoint |
-| `OLLAMA_MODEL` | `llama3.2` | Model name already pulled in Ollama |
 | `CAMPUS360_GRADING_PORT` | `3001` | Grading API port |
-| `CAMPUS360_GRADING_DB` | `campus360-grading.sqlite3` beside the server | SQLite database path |
-
-Use `/api/health` on port 3001 to see whether Ollama is reachable. If it is unavailable, manual grading and result publishing still work; AI suggestions show a setup error.
-
-## Review and results
-
-AI output is only a recommendation. A lecturer or admin must review and explicitly publish the score. The API validates the score range and computes standing using the existing portal thresholds (80% for Distinction, 60% for Good, otherwise Needs Focus); model-generated totals or standing are ignored. Results are upserted by student USN, subject code, and assessment.
-
-The current portal data has no rubric model and assignment submissions expose file paths rather than response text. The grading form therefore accepts a rubric and response text directly. Existing manual result-file attachments are retained in SQLite and served only through the local grading API.
-
-## Deployment limitation
-
-This folder does not contain the existing authentication/database backends, so the new service is loopback-only and suitable for local development, not a shared production deployment. Before exposing it to a network, integrate it with CAMPUS360's authenticated backend and role authorization rather than relying on browser-side portal controls.
-
-The SQLite file contains student identifiers, marks, feedback, and any attached result files. Keep it private, back it up according to institutional policy, and exclude it from source control.
+| `CAMPUS360_GRADING_DB` | `campus360-grading.sqlite3` | SQLite results database path |
+| `CAMPUS360_G4F_WORKING` | `g4f_working/working_results.txt` | Verified zero-auth `provider|model|text` list |
+| `CAMPUS360_G4F_TIMEOUT` | `25` | Per-provider timeout in seconds before fallback |

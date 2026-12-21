@@ -9,6 +9,7 @@
   let lecturerSuggestionContext = null;
   let adminSuggestionContext = null;
   let cachedMarks = [];
+  let bulkExtractedByRole = { lecturer: [], admin: [] };
 
   function setStatus(id, message, healthy) {
     const element = document.getElementById(id);
@@ -264,12 +265,141 @@
     await request(`/marks/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
 
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const str = String(reader.result || '');
+        const idx = str.indexOf(',');
+        resolve(idx >= 0 ? str.slice(idx + 1) : str);
+      };
+      reader.onerror = () => reject(new Error('Could not read the selected file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderBulkPreview(roleName, rows, published) {
+    const prefix = roleName === 'lecturer' ? 'lecturerBulk' : 'adminBulk';
+    const wrap = document.getElementById(`${prefix}PreviewWrap`);
+    const body = document.getElementById(`${prefix}PreviewBody`);
+    const countEl = document.getElementById(`${prefix}PreviewCount`);
+    const pubBtn = document.getElementById(`${prefix}PublishBtn`);
+    if (!wrap || !body) return;
+    wrap.hidden = false;
+    if (countEl) {
+      countEl.textContent = published
+        ? `${rows.length} Student Result${rows.length === 1 ? '' : 's'} Published`
+        : `${rows.length} Student Result${rows.length === 1 ? '' : 's'} Extracted`;
+    }
+    if (pubBtn) pubBtn.hidden = Boolean(published || !rows.length);
+    body.replaceChildren();
+    rows.forEach((item) => {
+      const tr = body.insertRow();
+      addCell(tr, item.usn);
+      addCell(tr, item.studentName || '—');
+      addCell(tr, `${item.subject}${item.subjectName ? ` — ${item.subjectName}` : ''}`);
+      addCell(tr, item.assessment);
+      addCell(tr, `${item.score} / ${item.maxScore}`);
+      addCell(tr, item.standing);
+      addCell(tr, item.feedback || '—');
+    });
+  }
+
+  async function processBulkResultFile(roleName, autoPublish) {
+    const prefix = roleName === 'lecturer' ? 'lecturerBulk' : 'adminBulk';
+    const fileInput = document.getElementById(`${prefix}File`);
+    const statusId = `${prefix}Status`;
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      setStatus(statusId, 'Choose a class result file (CSV, XLSX, PDF, TXT, or JSON) first.', false);
+      return;
+    }
+    const extractBtn = document.getElementById(`${prefix}ExtractBtn`);
+    const autoBtn = document.getElementById(`${prefix}AutoPublishBtn`);
+    if (extractBtn) extractBtn.disabled = true;
+    if (autoBtn) autoBtn.disabled = true;
+    setStatus(statusId, autoPublish
+      ? `Analyzing "${file.name}" with g4f AI and publishing to all students…`
+      : `Analyzing "${file.name}" with g4f AI…`, false);
+
+    try {
+      const fileData = await readFileAsBase64(file);
+      const payload = {
+        role: roleName,
+        approvedBy: getApprover(roleName),
+        fileName: file.name,
+        fileData,
+        defaultSubject: (document.getElementById(`${prefix}Subject`)?.value || '').trim().toUpperCase(),
+        defaultSubjectName: (document.getElementById(`${prefix}SubjectName`)?.value || '').trim(),
+        defaultAssessment: (document.getElementById(`${prefix}Assessment`)?.value || 'IA1').trim(),
+        defaultMaxScore: Number(document.getElementById(`${prefix}MaxScore`)?.value || 30),
+        autoPublish: Boolean(autoPublish)
+      };
+      const res = await request('/results/bulk-ai', jsonOptions('POST', payload));
+      const rows = Array.isArray(res.results) ? res.results : [];
+      bulkExtractedByRole[roleName] = rows;
+      renderBulkPreview(roleName, rows, Boolean(res.published));
+      if (res.published) {
+        await refreshMarks();
+        setStatus(
+          statusId,
+          `Published ${res.publishedCount} student result${res.publishedCount === 1 ? '' : 's'} to their respective student portals (${res.model}).`,
+          true
+        );
+      } else {
+        setStatus(
+          statusId,
+          `Extracted ${res.extractedCount} student result${res.extractedCount === 1 ? '' : 's'} (${res.model}). Review below and click Publish All.`,
+          true
+        );
+      }
+    } catch (error) {
+      setStatus(statusId, error.message, false);
+    } finally {
+      if (extractBtn) extractBtn.disabled = false;
+      if (autoBtn) autoBtn.disabled = false;
+    }
+  }
+
+  async function publishBulkPreview(roleName) {
+    const prefix = roleName === 'lecturer' ? 'lecturerBulk' : 'adminBulk';
+    const statusId = `${prefix}Status`;
+    const rows = bulkExtractedByRole[roleName] || [];
+    if (!rows.length) {
+      setStatus(statusId, 'No extracted results to publish.', false);
+      return;
+    }
+    const pubBtn = document.getElementById(`${prefix}PublishBtn`);
+    if (pubBtn) pubBtn.disabled = true;
+    try {
+      const res = await request('/marks/bulk', jsonOptions('POST', {
+        role: roleName,
+        approved: true,
+        approvedBy: getApprover(roleName),
+        results: rows
+      }));
+      await refreshMarks();
+      renderBulkPreview(roleName, rows, true);
+      setStatus(
+        statusId,
+        `Published ${res.publishedCount} student result${res.publishedCount === 1 ? '' : 's'} to all matched students.`,
+        true
+      );
+    } catch (error) {
+      setStatus(statusId, error.message, false);
+    } finally {
+      if (pubBtn) pubBtn.disabled = false;
+    }
+  }
+
   window.Campus360Grading = {
     publishMark,
     refreshMarks,
     deleteMark,
     fileUrl,
-    suggestLecturer
+    suggestLecturer,
+    processBulkResultFile,
+    publishBulkPreview
   };
 
   function initialize() {
@@ -307,14 +437,20 @@
 
     request('/health').then((health) => {
       const statusId = role === 'lecturer' ? 'lecturerGradingStatus' : 'adminGradingStatus';
-      if (health.ollamaAvailable) {
-        setStatus(statusId, `Local AI ready (${health.model})`, true);
+      const bulkStatusId = role === 'lecturer' ? 'lecturerBulkStatus' : 'adminBulkStatus';
+      const ready = Boolean(health.aiAvailable || health.ollamaAvailable);
+      if (ready) {
+        setStatus(statusId, `g4f AI ready (${health.model})`, true);
+        setStatus(bulkStatusId, `g4f AI ready (${health.model})`, true);
       } else {
-        setStatus(statusId, `Ollama not running. Start Ollama and pull ${health.model}; manual grading is still available.`, false);
+        setStatus(statusId, `g4f AI unavailable. Install g4f and restart grading_server.py; manual grading is still available.`, false);
+        setStatus(bulkStatusId, `g4f AI unavailable. Install g4f and restart grading_server.py.`, false);
       }
     }).catch((error) => {
       const statusId = role === 'lecturer' ? 'lecturerGradingStatus' : 'adminGradingStatus';
+      const bulkStatusId = role === 'lecturer' ? 'lecturerBulkStatus' : 'adminBulkStatus';
       setStatus(statusId, `Grading API unavailable: ${error.message}`, false);
+      setStatus(bulkStatusId, `Grading API unavailable: ${error.message}`, false);
     });
 
     refreshMarks().catch((error) => {

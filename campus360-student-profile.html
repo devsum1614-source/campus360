@@ -1405,6 +1405,14 @@
 
       <div class="glass-panel section-card" style="margin-top:20px;">
         <div class="section-title">
+          <h2>Published Test Results &amp; Faculty Feedback</h2>
+          <span class="mini-badge" id="publishedResultsBadge">0 Published</span>
+        </div>
+        <div class="list-stack" id="publishedResultsList"></div>
+      </div>
+
+      <div class="glass-panel section-card" style="margin-top:20px;">
+        <div class="section-title">
           <h2>Official Semester Examination Results</h2>
           <span class="mini-badge" id="resultsCgpaBadge">Semester Results</span>
         </div>
@@ -1743,7 +1751,8 @@
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
         const token = getAuthToken();
-        if (token) {
+        const activeRole = localStorage.getItem('campus360-role') || sessionStorage.getItem('campus360-role') || '';
+        if (token && activeRole === 'student') {
           fetch(`${API_BASE}/api/student/dashboard`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -2004,6 +2013,30 @@
               <td>${r.semester}</td><td>${r.year}</td><td>${r.credits}</td><td><strong>${r.sgpa}</strong></td><td>${r.pct}</td><td><span class="pill-ok">${r.status}</span></td>
             </tr>
           `).join('');
+        }
+
+        const pubWrap = document.getElementById('publishedResultsList');
+        const pubBadge = document.getElementById('publishedResultsBadge');
+        if (pubWrap) {
+          const pubList = Array.isArray(state.publishedResults) ? state.publishedResults : [];
+          if (pubBadge) pubBadge.textContent = `${pubList.length} Published`;
+          if (pubList.length === 0) {
+            pubWrap.innerHTML = '<div class="empty-state"><strong>No detailed test feedback published yet</strong>When your lecturer or admin publishes graded test results, scores, feedback, and attached marks cards will appear here.</div>';
+          } else {
+            pubWrap.innerHTML = pubList.map((m) => `
+              <div class="list-item">
+                <div>
+                  <h4>${escHtml(m.subject)}${m.subject_name ? ' — ' + escHtml(m.subject_name) : ''} • ${escHtml(m.assessment || m.test_type || 'Assessment')}</h4>
+                  <p>Score: <strong>${escHtml(String(m.score))} / ${escHtml(String(m.max_score))}</strong> • Approved by ${escHtml(m.approvedBy || 'Faculty')}${m.aiAssisted ? ' • AI-Assisted Review' : ''}</p>
+                  ${m.feedback ? `<p style="margin-top:6px;color:var(--ink-700);"><strong>Feedback:</strong> ${escHtml(m.feedback)}</p>` : ''}
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <span class="pill-ok">${escHtml(m.standing || 'Published')}</span>
+                  ${m.file_name ? `<a class="btn-glass btn-sm" href="${GRADING_API_BASE}/marks/${encodeURIComponent(m.id)}/file" download="${escHtml(m.file_name)}">${escHtml(m.file_name)}</a>` : ''}
+                </div>
+              </div>
+            `).join('');
+          }
         }
       }
 
@@ -2863,9 +2896,12 @@
         try {
           localStorage.removeItem('campus360-token');
           localStorage.removeItem('campus360-role');
+          localStorage.removeItem('campus360-user');
           localStorage.removeItem('campus360-auth-mode');
+          localStorage.removeItem(STORAGE_KEY);
           sessionStorage.removeItem('campus360-token');
           sessionStorage.removeItem('campus360-role');
+          sessionStorage.removeItem('campus360-user');
           sessionStorage.removeItem('campus360-auth-mode');
         } catch (_) {}
         window.location.href = 'campus360-login.html?role=student';
@@ -3005,6 +3041,7 @@
             entry.maxNum += Number(m.max_score || 0);
             entry.grade = m.standing || entry.grade;
           });
+          state.publishedResults = mine;
           state.internalMarks = Array.from(iaBySubj.values()).map((e) => ({
             code: e.code,
             subject: e.subject,
@@ -3080,7 +3117,8 @@
         }
 
         const token = getAuthToken();
-        if (token) {
+        const activeRole = localStorage.getItem('campus360-role') || sessionStorage.getItem('campus360-role') || '';
+        if (token && activeRole === 'student') {
           try {
             const res = await fetch(`${API_BASE}/api/student/dashboard`, {
               headers: { Authorization: `Bearer ${token}` }

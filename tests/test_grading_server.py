@@ -26,15 +26,15 @@ class GradingServerTests(unittest.TestCase):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.base_url = f"http://127.0.0.1:{self.server.server_port}"
-        self.ollama_patch = patch.object(
+        self.g4f_patch = patch.object(
             grading_server,
-            "request_ollama",
-            return_value={"response": json.dumps({"score": 8, "feedback": "Clear explanation."})},
+            "request_g4f",
+            return_value={"response": json.dumps({"score": 8, "feedback": "Clear explanation."}), "model": "g4f:AgentTools/auto"},
         )
-        self.ollama_patch.start()
+        self.g4f_patch.start()
 
     def tearDown(self):
-        self.ollama_patch.stop()
+        self.g4f_patch.stop()
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=2)
@@ -147,8 +147,8 @@ class GradingServerTests(unittest.TestCase):
     def test_out_of_range_model_score_is_rejected(self):
         with patch.object(
             grading_server,
-            "request_ollama",
-            return_value={"response": json.dumps({"score": 11, "feedback": "Too high."})},
+            "request_g4f",
+            return_value={"response": json.dumps({"score": 11, "feedback": "Too high."}), "model": "g4f:AgentTools/auto"},
         ):
             result = self.post_json("/api/grade/suggest", {
                 "role": "lecturer",
@@ -159,6 +159,59 @@ class GradingServerTests(unittest.TestCase):
                 "response": "Answer.",
             }, expected_status=502)
         self.assertIn("between 0 and 10", result["error"])
+
+    def test_bulk_ai_result_file_publishes_to_all_students(self):
+        csv_content = (
+            "USN,Student Name,Subject,Subject Name,Assessment,Score,MaxScore,Remarks\n"
+            "4KV23CS001,sugam,BCS302,Digital Design,IA2,27,30,Excellent logic design\n"
+            "4KV23QA001,QA Student,BCS302,Digital Design,IA2,20,30,Good effort\n"
+        )
+        bulk_ai_response = {
+            "response": json.dumps({
+                "results": [
+                    {
+                        "usn": "4KV23CS001",
+                        "studentName": "sugam",
+                        "subject": "BCS302",
+                        "subjectName": "Digital Design",
+                        "assessment": "IA2",
+                        "score": 27,
+                        "maxScore": 30,
+                        "feedback": "Excellent logic design",
+                    },
+                    {
+                        "usn": "4KV23QA001",
+                        "studentName": "QA Student",
+                        "subject": "BCS302",
+                        "subjectName": "Digital Design",
+                        "assessment": "IA2",
+                        "score": 20,
+                        "maxScore": 30,
+                        "feedback": "Good effort",
+                    },
+                ]
+            }),
+            "model": "g4f:AgentTools/auto",
+        }
+        with patch.object(grading_server, "request_g4f", return_value=bulk_ai_response):
+            result = self.post_json("/api/results/bulk-ai", {
+                "role": "lecturer",
+                "approvedBy": "Prof. Rajesh",
+                "fileName": "class_results.csv",
+                "fileData": base64.b64encode(csv_content.encode("utf-8")).decode("ascii"),
+                "defaultAssessment": "IA2",
+                "defaultMaxScore": 30,
+                "autoPublish": True,
+            })
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["published"])
+        self.assertEqual(result["publishedCount"], 2)
+        with urlopen(f"{self.base_url}/api/marks") as response:
+            marks = json.loads(response.read().decode("utf-8"))["marks"]
+        self.assertEqual(len(marks), 2)
+        by_usn = {m["usn"]: m for m in marks}
+        self.assertEqual(by_usn["4KV23CS001"]["standing"], "Distinction")
+        self.assertEqual(by_usn["4KV23QA001"]["standing"], "Good")
 
 
 if __name__ == "__main__":

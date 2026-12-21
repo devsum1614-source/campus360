@@ -1389,6 +1389,11 @@ class Campus360Handler(BaseHTTPRequestHandler):
                             user["id"],
                         ),
                     )
+                if d.get("password") and len(str(d["password"]).strip()) >= 8:
+                    conn.execute(
+                        "UPDATE users SET password_hash = ? WHERE id = ?",
+                        (hash_password(str(d["password"]).strip()), user["id"]),
+                    )
                 sp = conn.execute("SELECT * FROM student_profiles WHERE user_id = ?", (user["id"],)).fetchone()
                 if not sp:
                     conn.execute("INSERT INTO student_profiles (user_id, usn) VALUES (?, ?)", (user["id"], usn))

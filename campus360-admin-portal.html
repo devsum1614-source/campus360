@@ -820,6 +820,36 @@
       .avatar-ring-big { width: 84px; height: 84px; }
       .avatar-inner-big { font-size: 26px; }
     }
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none;
+    }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap .glass-input {
+      padding-right: 64px;
+    }
+    .pw-toggle-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid var(--border-subtle);
+      background: var(--glass-bg-strong);
+      color: var(--ink-700);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pw-toggle-btn:hover {
+      border-color: var(--sky-500);
+      color: var(--sky-600);
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
@@ -1465,7 +1495,10 @@
           </div>
           <div class="form-field">
             <label for="uPassword">Temporary Password <span id="uPassHint" style="font-weight:500;color:var(--ink-500);">(min 8 chars)</span></label>
-            <input id="uPassword" class="glass-input" type="password" placeholder="Set temporary password">
+            <div class="pw-wrap">
+              <input id="uPassword" class="glass-input" type="password" autocomplete="new-password" placeholder="Set temporary password">
+              <button type="button" class="pw-toggle-btn" id="uPasswordToggle" onclick="toggleAdminPasswordVisibility()">Show</button>
+            </div>
           </div>
         </div>
         <div class="form-row-2">
@@ -1925,6 +1958,15 @@
         renderUsers();
       };
 
+      window.toggleAdminPasswordVisibility = function () {
+        const inp = document.getElementById('uPassword');
+        const btn = document.getElementById('uPasswordToggle');
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        if (btn) btn.textContent = show ? 'Hide' : 'Show';
+      };
+
       window.openUserModal = function (userId) {
         editingUserId = userId || null;
         const user = editingUserId ? state.users.find((u) => String(u.id) === String(editingUserId)) : null;
@@ -1934,7 +1976,12 @@
         document.getElementById('uFullName').value = user ? user.fullName : '';
         document.getElementById('uUsername').value = user ? user.username : '';
         document.getElementById('uEmail').value = user ? user.email : '';
-        document.getElementById('uPassword').value = '';
+        const uPw = document.getElementById('uPassword');
+        const uPwBtn = document.getElementById('uPasswordToggle');
+        uPw.type = 'password';
+        uPw.value = '';
+        uPw.placeholder = user ? 'Leave blank to keep existing password' : 'Set temporary password (min 8 chars)';
+        if (uPwBtn) uPwBtn.textContent = 'Show';
         document.getElementById('uRole').value = user ? user.role : 'student';
         document.getElementById('uDepartment').value = user ? (user.department || '') : '';
         document.getElementById('uStudentId').value = user ? (user.studentId || '') : '';

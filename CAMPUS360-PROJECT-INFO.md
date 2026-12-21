@@ -5,7 +5,7 @@
 **CAMPUS360 – Unified College Management, Academic Portal & AI-Assisted Grading System** is a unified, role-based smart campus and academic management platform built for **Karavali Institute of Technology, Mangalore** (aligned with **VTU 2022 Scheme**). It replaces fragmented tools (paper attendance registers, Excel mark sheets, WhatsApp notice groups, and scattered study-note links) with three connected web portals—**Admin**, **Lecturer**, and **Student**—backed by a Python + SQLite server, optional Supabase PostgreSQL cloud sync, and a **zero-auth `g4f` (`g4f-working`) AI Grading & Bulk Class Result Publisher** service.
 
 - **Submitted By (2026–27, Dept. of CSE, KIT Mangalore):**
-  - Shreeshant H R (`4KM24CS086`)
+  - Shreeshant R H (`4KM24CS086`)
   - Tarun D (`4KM24CS103`)
   - U M Sugam (`4KM24CS105`)
   - Vinay S D (`4KM24CS112`)

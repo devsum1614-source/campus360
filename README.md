@@ -1,0 +1,24 @@
+# CAMPUS360 – Smart College Management System
+
+### 🌐 Live Site: [https://devsum1614-source.github.io/campus360/](https://devsum1614-source.github.io/campus360/)
+
+> Click the link above to open **CAMPUS360** directly in your browser (Student, Lecturer, and Admin portals).
+
+---
+
+## Overview
+
+**CAMPUS360** is a unified, role-based smart campus and academic management portal for **Karavali Group of Colleges** (aligned with **VTU 2022 Scheme**). It brings together three dedicated web portals:
+
+- **Student Portal** — Profile, timetable, documents, announcements, marks & results, VTU-Circle notes, assignments, calendar, events, placements, queries, feedback, and activity history.
+- **Lecturer Portal** — Profile & overview, assigned students, attendance marking, internal marks & AI-assisted results, VTU-Circle notes upload, assignments & submissions, announcements, events, and student queries.
+- **Admin Portal** — Dashboard KPIs, account management (Admin / Lecturer / Student), departments & HODs, audit logs, and AI grading & results.
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Cloud Backend (Live Site):** Supabase (Auth, PostgreSQL with RLS, Storage)
+- **Local Server (Optional):** Python `campus360_server.py` + SQLite (`campus360.db`)
+- **Local AI Grading (Optional):** Python `grading_server.py` + Ollama (`llama3.2`)
+
+For detailed architecture and setup notes, see [`CAMPUS360-PROJECT-INFO.md`](CAMPUS360-PROJECT-INFO.md) and [`AI-GRADING-SETUP.md`](AI-GRADING-SETUP.md).

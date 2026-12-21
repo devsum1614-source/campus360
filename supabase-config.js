@@ -184,7 +184,7 @@
     const { data, error } = await sb
       .from('materials')
       .select('*')
-      .order('created_at', { ascending: false });
+      .order('id', { ascending: true });
     if (error) throw error;
     return data || [];
   }

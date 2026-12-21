@@ -2280,7 +2280,11 @@
             }
             subjectsMap.get(n.code).items.push(n);
           });
-          const subjects = Array.from(subjectsMap.values());
+          const schemeRank = { '2025 Scheme': 1, '2022 Scheme': 2, '2021 Scheme': 3 };
+          const subjects = Array.from(subjectsMap.values()).sort((a, b) => {
+            const sr = (schemeRank[a.scheme] || 9) - (schemeRank[b.scheme] || 9);
+            return sr !== 0 ? sr : a.code.localeCompare(b.code);
+          });
 
           stage.innerHTML = `
             <div class="vtu-section-banner">
@@ -2338,30 +2342,58 @@
         `;
 
         const stack = document.getElementById('vtuModulesStack');
-        VTU_MODULES.forEach((modName, idx) => {
-          const modItems = subjNotes.filter((n) => n.module.toLowerCase() === modName.toLowerCase());
-          const card = document.createElement('div');
-          card.className = 'vtu-module-card';
-          const summaryText = modItems.find((m) => m.summary)?.summary || '';
-          card.innerHTML = `
-            <div class="vtu-module-pill">MODULE-${idx + 1}</div>
-            ${summaryText ? `<p class="vtu-module-desc">${escHtml(summaryText)}</p>` : `<p class="vtu-module-desc" style="color:var(--ink-500);">${modItems.length ? `${modItems.length} study resource(s) ready for download.` : 'No notes uploaded for this module yet.'}</p>`}
+        const completeItems = subjNotes.filter((n) => /complete|module 1.?5/i.test(n.module));
+        if (completeItems.length) {
+          const compCard = document.createElement('div');
+          compCard.className = 'vtu-module-card';
+          compCard.innerHTML = `
+            <div class="vtu-module-pill">VTU CIRCLE &bull; COMPLETE MODULE 1&ndash;5 NOTES</div>
+            <p class="vtu-module-desc">${escHtml(completeItems[0].summary || `Complete VTU Circle notes, PDFs, and study materials for ${vtuNav.subjectCode}.`)}</p>
             <div class="vtu-cta-row"></div>
           `;
-          const ctaRow = card.querySelector('.vtu-cta-row');
-          modItems.forEach((item) => {
+          const ctaRow = compCard.querySelector('.vtu-cta-row');
+          completeItems.forEach((item) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'vtu-cta-btn' + (item.category === 'Textbook / Reference' ? ' secondary' : '');
-            btn.innerHTML = `&#8681; ${escHtml(item.title || 'Download PDF')}`;
+            btn.className = 'vtu-cta-btn';
+            btn.innerHTML = `&#8681; Open ${escHtml(item.title || 'VTU Circle Notes')}`;
             btn.addEventListener('click', () => downloadVtuNote(item));
             ctaRow.appendChild(btn);
           });
-          stack.appendChild(card);
-        });
+          stack.appendChild(compCard);
+        }
+
+        const hasPerModuleUploads = subjNotes.some((n) => VTU_MODULES.some((m) => m.toLowerCase() === n.module.toLowerCase()));
+        if (hasPerModuleUploads || !completeItems.length) {
+          VTU_MODULES.forEach((modName, idx) => {
+            const modItems = subjNotes.filter((n) => n.module.toLowerCase() === modName.toLowerCase());
+            if (!modItems.length && completeItems.length) return;
+            const card = document.createElement('div');
+            card.className = 'vtu-module-card';
+            const summaryText = modItems.find((m) => m.summary)?.summary || '';
+            card.innerHTML = `
+              <div class="vtu-module-pill">MODULE-${idx + 1}</div>
+              ${summaryText ? `<p class="vtu-module-desc">${escHtml(summaryText)}</p>` : `<p class="vtu-module-desc" style="color:var(--ink-500);">${modItems.length ? `${modItems.length} study resource(s) ready for download.` : 'No notes uploaded for this module yet.'}</p>`}
+              <div class="vtu-cta-row"></div>
+            `;
+            const ctaRow = card.querySelector('.vtu-cta-row');
+            modItems.forEach((item) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'vtu-cta-btn' + (item.category === 'Textbook / Reference' ? ' secondary' : '');
+              btn.innerHTML = `&#8681; ${escHtml(item.title || 'Download PDF')}`;
+              btn.addEventListener('click', () => downloadVtuNote(item));
+              ctaRow.appendChild(btn);
+            });
+            stack.appendChild(card);
+          });
+        }
 
         // Extra Section: Question Papers, Syllabus, Lab Manual, Textbooks
-        const extraItems = subjNotes.filter((n) => !VTU_MODULES.some((m) => m.toLowerCase() === n.module.toLowerCase()));
+        const extraItems = subjNotes.filter((n) =>
+          !VTU_MODULES.some((m) => m.toLowerCase() === n.module.toLowerCase()) &&
+          !/complete|module 1.?5/i.test(n.module)
+        );
         if (extraItems.length) {
           const extraCard = document.createElement('div');
           extraCard.className = 'vtu-module-card';

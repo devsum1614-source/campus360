@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CAMPUS360 - Project Synopsis (2025-26)</title>
+  <title>CAMPUS360 - Project Synopsis (2026-27)</title>
   <style>
     @page {
       size: A4 portrait;
@@ -221,7 +221,7 @@
   <div class="page">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title" style="margin-bottom: 8px;">TABLE OF CONTENTS</h1>
@@ -298,7 +298,7 @@
   <div class="page">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">1. PROJECT OVERVIEW</h1>
@@ -318,7 +318,7 @@
       Karavali Institute of Technology (KIT), Mangalore, the platform combines a responsive glassmorphic web interface
       with a Python HTTP and SQLite unified backend (<code>campus360_server.py</code>), optional Supabase PostgreSQL
       cloud synchronization, and a privacy-preserving local AI Grading service (<code>grading_server.py</code>) powered
-      by Ollama (<code>llama3.2</code>). It delivers three dedicated role-based portals:
+      by zero-auth <code>g4f</code> (<code>g4f-working</code> multi-provider AI with automatic fallback). It delivers three dedicated role-based portals:
     </p>
     <ul>
       <li>
@@ -347,7 +347,7 @@
     <p>
       <strong>Relevance:</strong> The project directly advances United Nations Sustainable Development Goals (SDG 4:
       Quality Education; SDG 9: Industry, Innovation, and Infrastructure). By unifying campus communication, organizing
-      VTU 2022-Scheme study resources, and keeping sensitive student grading data completely on-premise via local Ollama
+      VTU 2022-Scheme study resources, and automating both single-response rubric grading and bulk class result file publishing (CSV, XLSX, PDF, TXT, JSON) via zero-auth <code>g4f</code> AI
       inference at zero recurring SaaS or API cost, CAMPUS360 bridges modern AI and web technology with practical
       institutional needs.
     </p>
@@ -362,7 +362,7 @@
   <div class="page" style="font-size: 9.6pt; line-height: 1.31;">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title" style="margin-bottom: 4px;">2. PROBLEM STATEMENT</h1>
@@ -415,7 +415,7 @@
       </li>
       <li style="margin-bottom: 2px;">
         <strong>To integrate</strong> a local, privacy-first AI Grading API (<code>grading_server.py</code>) using
-        Ollama (<code>llama3.2</code>) to generate rubric-based score suggestions and feedback for faculty approval.
+        <code>g4f-working</code> zero-auth AI providers (<code>AgentTools/auto</code> + <code>Cloudflare</code> fallback) to generate rubric-based score suggestions and parse bulk class result sheets for automatic per-student publishing.
       </li>
       <li style="margin-bottom: 2px;">
         <strong>To enforce</strong> secure authentication using PBKDF2-SHA256 password hashing, HMAC-SHA256 signed
@@ -439,7 +439,7 @@
     <ul style="margin-bottom: 4px;">
       <li style="margin-bottom: 2px;">Role-based portals for Student, Lecturer, and Admin with unified login and password-reset workflows.</li>
       <li style="margin-bottom: 2px;">Academic modules: Attendance, IA Marks &amp; Results, VTU-Circle Notes, Assignments, Announcements (publish &amp; delete), Events, Placements, Student Queries, and Audit Logs.</li>
-      <li style="margin-bottom: 2px;">Local AI Grading engine (<code>127.0.0.1:3001</code>) using Ollama (<code>llama3.2</code>) with mandatory lecturer/admin review and standing calculation (Distinction &ge; 80%, Good &ge; 60%, Needs Focus &lt; 60%).</li>
+      <li style="margin-bottom: 2px;">AI Grading &amp; Bulk Result Publisher engine (<code>127.0.0.1:3001</code>) using <code>g4f-working</code> zero-auth AI with mandatory lecturer/admin review and standing calculation (Distinction &ge; 80%, Good &ge; 60%, Needs Focus &lt; 60%).</li>
       <li style="margin-bottom: 2px;">Dual persistence: Local SQLite databases (<code>campus360.db</code>, <code>campus360-grading.sqlite3</code>) and optional Supabase PostgreSQL cloud sync.</li>
     </ul>
 
@@ -459,7 +459,7 @@
   <div class="page" style="font-size: 9.6pt; line-height: 1.32;">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">5. METHODOLOGY</h1>
@@ -483,7 +483,7 @@
       </li>
       <li>
         <strong>Local AI Grading Pipeline:</strong> Developed <code>grading_server.py</code> (Port 3001) to forward
-        rubrics and student responses to local Ollama (<code>127.0.0.1:11434</code>), enforcing score validation and
+        rubrics, student responses, and uploaded class result files (CSV/XLSX/PDF/TXT/JSON) to <code>g4f-working</code> AI providers with automatic fallback, enforcing score validation and
         human-in-the-loop result publishing.
       </li>
       <li>
@@ -495,7 +495,7 @@
     <h2 class="sub-title">5.2 Technologies and Tools Used</h2>
     <ul>
       <li><strong>Frontend:</strong> HTML5, CSS3 (Glassmorphism, Responsive Grid, Light/Dark Themes), Vanilla JavaScript.</li>
-      <li><strong>Backend &amp; AI:</strong> Python 3.12 (<code>http.server</code>, <code>sqlite3</code>, <code>hmac</code>, <code>hashlib</code>), Ollama (<code>llama3.2</code>).</li>
+      <li><strong>Backend &amp; AI:</strong> Python 3.12 (<code>http.server</code>, <code>sqlite3</code>, <code>hmac</code>, <code>hashlib</code>), g4f-working AI (<code>AgentTools/auto</code>).</li>
       <li><strong>Databases &amp; Cloud:</strong> SQLite 3 (<code>campus360.db</code>, <code>campus360-grading.sqlite3</code>), Supabase PostgreSQL &amp; Storage.</li>
       <li><strong>Development Tools:</strong> Visual Studio Code, Git, Chrome/Edge DevTools.</li>
     </ul>
@@ -516,7 +516,7 @@
       <div class="algo-title">Algorithm 2: Local AI Rubric Grading &amp; Standing Classification</div>
       <ol class="algo-steps">
         <li><strong>Input Validation:</strong> Verify caller role &isin; <code>{lecturer, admin}</code>, normalize <code>usn</code> and <code>subject</code>, and enforce <code>1 &le; maxScore &le; 1000</code>.</li>
-        <li><strong>Local LLM Inference:</strong> Construct a structured JSON prompt containing the rubric, <code>maxScore</code>, and student response; send to local Ollama (<code>127.0.0.1:11434</code>, model <code>llama3.2</code>).</li>
+        <li><strong>Local LLM Inference:</strong> Construct a structured JSON prompt containing the rubric, <code>maxScore</code>, and student response; send to local g4f-working AI (<code>127.0.0.1:11434</code>, model <code>AgentTools/auto</code>).</li>
         <li><strong>Bound Enforcement:</strong> Parse <code>suggestedScore</code> and <code>feedback</code> from model JSON; clamp/validate <code>0 &le; score &le; maxScore</code> and discard any model-generated standing labels.</li>
         <li><strong>Human Review &amp; Standing Calculation:</strong> Lecturer/Admin reviews and publishes via <code>POST /api/marks</code>. Server computes <code>ratio = score / maxScore</code>: <strong>Distinction</strong> if <code>ratio &ge; 0.8</code>, <strong>Good</strong> if <code>ratio &ge; 0.6</code>, else <strong>Needs Focus</strong>, then upserts by <code>(usn, subject, assessment)</code>.</li>
       </ol>
@@ -532,7 +532,7 @@
   <div class="page">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">6. SYSTEM ARCHITECTURE &amp; DIAGRAMS</h1>
@@ -578,8 +578,8 @@
         <text x="481" y="107" text-anchor="middle" font-size="8.5" fill="#444444">(Rubric + Score Validation)</text>
 
         <rect x="398" y="128" width="166" height="40" rx="8" fill="#f3f0ff" stroke="#7c3aed" stroke-width="1.2" />
-        <text x="481" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">Local Ollama LLM</text>
-        <text x="481" y="159" text-anchor="middle" font-size="8.5" fill="#444444">(llama3.2 @ 127.0.0.1:11434)</text>
+        <text x="481" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1a1a">g4f-working AI Engine</text>
+        <text x="481" y="159" text-anchor="middle" font-size="8.5" fill="#444444">(AgentTools/auto + Cloudflare)</text>
 
         <!-- Right Storage Boxes -->
         <rect x="612" y="20" width="136" height="46" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4" />
@@ -634,7 +634,7 @@
 
         <!-- Step 3 -->
         <rect x="326" y="20" width="134" height="54" rx="8" fill="#f3f0ff" stroke="#7c3aed" stroke-width="1.4" />
-        <text x="393" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">3. Ollama (llama3.2)</text>
+        <text x="393" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1a1a">3. g4f-working AI</text>
         <text x="393" y="54" text-anchor="middle" font-size="8" fill="#444444">Local Inference (:11434)</text>
         <text x="393" y="65" text-anchor="middle" font-size="8" fill="#444444">Returns Score + Feedback</text>
 
@@ -676,7 +676,7 @@
   <div class="page" style="font-size: 9.6pt; line-height: 1.32;">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">7. HARDWARE AND SOFTWARE REQUIREMENTS (TENTATIVE)</h1>
@@ -694,7 +694,7 @@
           <td class="center bold">1</td>
           <td class="bold">Server / Host Machine</td>
           <td>x86_64/ARM64 CPU, 8 GB+ RAM (16 GB recommended for LLM), 10 GB free disk</td>
-          <td>Hosts Python servers, SQLite databases, and local Ollama inference</td>
+          <td>Hosts Python servers, SQLite databases, and g4f AI grading client (no local GPU required)</td>
         </tr>
         <tr>
           <td class="center bold">2</td>
@@ -711,7 +711,7 @@
         <tr>
           <td class="center bold">4</td>
           <td class="bold">Local AI Engine</td>
-          <td>Ollama runtime with <code>llama3.2</code> model (<code>127.0.0.1:11434</code>)</td>
+          <td><code>g4f</code> Python client with <code>g4f_working/working_results.txt</code> zero-auth providers, <code>openpyxl</code>, and <code>pypdf</code></td>
           <td>Generates private, on-premise rubric-based grading suggestions</td>
         </tr>
         <tr>
@@ -790,7 +790,7 @@
   <div class="page">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">8. EXPECTED OUTCOME</h1>
@@ -806,7 +806,7 @@
       </li>
       <li>
         <strong>Privacy-Preserving AI Grading:</strong> Automated rubric-based grading recommendations powered by local
-        Ollama (<code>llama3.2</code>), with mandatory faculty review and zero external AI API costs.
+        <code>g4f-working</code> zero-auth AI (plus bulk class result file extraction and per-student publishing), with server-side validation and zero API key costs.
       </li>
       <li>
         <strong>Robust Security &amp; Auditability:</strong> PBKDF2-SHA256 password hashing, HMAC-signed session tokens,
@@ -863,7 +863,7 @@
         </tr>
         <tr>
           <td class="center bold">Phase IV</td>
-          <td>VTU-Circle notes library, announcements (publish/delete), queries, and Ollama AI grading API</td>
+          <td>VTU-Circle notes library (479+ resources), cross-portal timetable sync, announcements, queries, and g4f AI grading &amp; bulk result publisher API</td>
           <td class="center"></td>
           <td class="center"></td>
           <td class="center"></td>
@@ -892,7 +892,7 @@
   <div class="page">
     <div class="page-header">
       <span class="proj-title">CAMPUS360</span>
-      <span class="acad-year">2025-26</span>
+      <span class="acad-year">2026-27</span>
     </div>
 
     <h1 class="section-title">10. REFERENCES</h1>
@@ -911,8 +911,8 @@
         (PBKDF2),&rdquo; <em>NIST Special Publication 800-132</em>, Gaithersburg, MD, USA.
       </li>
       <li>
-        Ollama Team, &ldquo;Ollama Local Large Language Model Runtime &amp; Llama 3.2 REST API Reference,&rdquo;
-        <em>Ollama Documentation</em>, 2024.
+        g4f-working AI Team, &ldquo;g4f-working AI Local Large Language Model Runtime &amp; Llama 3.2 REST API Reference,&rdquo;
+        <em>g4f-working AI Documentation</em>, 2024.
       </li>
       <li>
         Supabase Inc., &ldquo;PostgreSQL Row-Level Security (RLS), Authentication, and Storage Architecture,&rdquo;

@@ -26,9 +26,9 @@ async function callGemini(prompt: string, apiKey: string, inlineData?: { mimeTyp
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const parts: Record<string, unknown>[] = [{ text: prompt }];
   if (inlineData) parts.push({ inlineData: { mimeType: inlineData.mimeType, data: inlineData.data } });
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       contents: [{ role: "user", parts }],
       generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
@@ -58,7 +58,8 @@ function normalizeOne(item: any, defaults: any = {}) {
 }
 async function requireStaff(req: Request) {
   const url = Deno.env.get("SUPABASE_URL")!;
-  const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!url || !anon) throw new Error("Supabase Edge Function configuration is incomplete.");
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) throw new Error("Sign in again. A valid Campus360 session is required.");
   const sb = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });

@@ -26,6 +26,7 @@
       createdAt: row.created_at
     };
   }
+
   async function request(path, options) {
     const opts = Object.assign({ method: "GET" }, options || {});
     const method = String(opts.method || "GET").toUpperCase();
@@ -33,25 +34,15 @@
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError || !sessionData.session) throw new Error("Your Campus360 session has expired. Please sign in again.");
     const body = opts.body ? JSON.parse(opts.body) : {};
-    if (path === "/health") {
-      const { data, error } = await client.functions.invoke(EDGE_FUNCTION, { body: { action: "health", role } });
-      if (error) throw new Error(error.message || "AI function is unavailable.");
-      return data;
-    }
-    if (path === "/grade/suggest" || path === "/results/bulk-ai") {
-      const action = path === "/grade/suggest" ? "grade-suggest" : "bulk-extract";
-      const { data, error } = await client.functions.invoke(EDGE_FUNCTION, {
-        body: Object.assign({}, body, { action, role })
-      });
-      if (error) throw new Error(error.message || "AI request failed.");
+    if (path === "/health" || path === "/grade/suggest" || path === "/results/bulk-ai") {
+      const action = path === "/health" ? "health" : path === "/grade/suggest" ? "grade-suggest" : "bulk-extract";
+      const { data, error } = await client.functions.invoke(EDGE_FUNCTION, { body: Object.assign({}, body, { action, role }) });
+      if (error) throw new Error(error.message || "Supabase Edge Function request failed.");
       if (data && data.error) throw new Error(data.error);
       return data;
     }
     if (path === "/marks" && method === "GET") {
-      const url = new URLSearchParams(path.split("?")[1] || "");
       let query = client.from("marks").select("*").order("created_at", { ascending: false });
-      const search = url.get("search");
-      if (search) query = query.or(`usn.ilike.%${search}%,subject.ilike.%${search}%`);
       const { data, error } = await query;
       if (error) throw error;
       return { marks: (data || []).map(toMark) };
@@ -65,12 +56,12 @@
         const { error: uploadError } = await client.storage.from("campus360-results").upload(filePath, new Blob([bytes]), { upsert: true });
         if (uploadError) throw uploadError;
       }
+      const score = Number(body.score), max = Number(body.maxScore), ratio = score / max;
       const row = {
-        usn: String(body.usn || "").trim().toUpperCase(),
-        student_name: body.studentName || "", subject: String(body.subject || "").trim().toUpperCase(),
-        subject_name: body.subjectName || "", assessment: body.assessment || "",
-        score: Number(body.score), max_score: Number(body.maxScore),
-        standing: body.standing && body.standing !== "Auto" ? body.standing : (Number(body.score) / Number(body.maxScore) >= .8 ? "Distinction" : Number(body.score) / Number(body.maxScore) >= .6 ? "Good" : "Needs Focus"),
+        usn: String(body.usn || "").trim().toUpperCase(), student_name: body.studentName || "",
+        subject: String(body.subject || "").trim().toUpperCase(), subject_name: body.subjectName || "",
+        assessment: body.assessment || "", score, max_score: max,
+        standing: body.standing && body.standing !== "Auto" ? body.standing : ratio >= .8 ? "Distinction" : ratio >= .6 ? "Good" : "Needs Focus",
         feedback: body.feedback || "", approved_by: body.approvedBy || role,
         ai_assisted: body.aiAssisted === true, file_name: body.fileName || "", file_path: filePath
       };
@@ -80,18 +71,21 @@
     }
     if (path === "/marks/bulk" && method === "POST") {
       if (body.approved !== true || !Array.isArray(body.results) || !body.results.length) throw new Error("Confirm approval and provide student results.");
-      const rows = body.results.map(r => ({
-        usn: String(r.usn || "").trim().toUpperCase(), student_name: r.studentName || "",
-        subject: String(r.subject || "").trim().toUpperCase(), subject_name: r.subjectName || "",
-        assessment: r.assessment || "", score: Number(r.score), max_score: Number(r.maxScore),
-        standing: r.standing || (Number(r.score) / Number(r.maxScore) >= .8 ? "Distinction" : Number(r.score) / Number(r.maxScore) >= .6 ? "Good" : "Needs Focus"),
-        feedback: r.feedback || "", approved_by: body.approvedBy || role, ai_assisted: r.aiAssisted !== false
-      }));
+      const rows = body.results.map(r => {
+        const score = Number(r.score), max = Number(r.maxScore), ratio = score / max;
+        return {
+          usn: String(r.usn || "").trim().toUpperCase(), student_name: r.studentName || "",
+          subject: String(r.subject || "").trim().toUpperCase(), subject_name: r.subjectName || "",
+          assessment: r.assessment || "", score, max_score: max,
+          standing: r.standing || (ratio >= .8 ? "Distinction" : ratio >= .6 ? "Good" : "Needs Focus"),
+          feedback: r.feedback || "", approved_by: body.approvedBy || role, ai_assisted: r.aiAssisted !== false
+        };
+      });
       const { data, error } = await client.from("marks").upsert(rows, { onConflict: "usn,subject,assessment" }).select("*");
       if (error) throw error;
       return { ok: true, publishedCount: data.length, marks: data.map(toMark) };
     }
-    const deleteMatch = path.match(/^\/marks\/(\d+)$/);
+    const deleteMatch = path.match(/^\\/marks\\/(\\d+)$/);
     if (deleteMatch && method === "DELETE") {
       const { error } = await client.from("marks").delete().eq("id", Number(deleteMatch[1]));
       if (error) throw error;
@@ -99,13 +93,6 @@
     }
     throw new Error("Unsupported grading operation.");
   }
-  const role = document.body.dataset.portalRole;
-  let adminAiSuggestion = false;
-  let lecturerSuggestionContext = null;
-  let adminSuggestionContext = null;
-  let cachedMarks = [];
-  let bulkExtractedByRole = { lecturer: [], admin: [] };
-
   function setStatus(id, message, healthy) {
     const element = document.getElementById(id);
     if (!element) return;
@@ -175,7 +162,7 @@
   }
 
   function fileUrl(id) {
-    return `${API_BASE}/marks/${encodeURIComponent(id)}/file`;
+    return "#";
   }
 
   function addCell(row, value) {

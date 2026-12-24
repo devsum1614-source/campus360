@@ -362,6 +362,25 @@
           });
         }
       }
+      const semesterBody = document.getElementById('semesterResultsBody');
+      if (semesterBody && semesterRows.length) {
+        semesterBody.replaceChildren();
+        semesterRows.forEach((mark) => {
+          const tr = semesterBody.insertRow();
+          const percentage = mark.max_score ? `${Math.round((Number(mark.score) / Number(mark.max_score)) * 100)}%` : '—';
+          [
+            mark.subject_name || mark.subject || 'Semester',
+            mark.createdAt ? String(mark.createdAt).slice(0, 4) : 'Current',
+            mark.max_score || '—',
+            mark.score,
+            percentage,
+            mark.standing || 'Pass'
+          ].forEach((value) => {
+            const td = tr.insertCell();
+            td.textContent = String(value);
+          });
+        });
+      }
     } catch (error) {
       console.warn('CAMPUS360 student marks could not be loaded from Supabase:', error);
     }

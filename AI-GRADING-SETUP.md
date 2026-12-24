@@ -27,7 +27,7 @@ The hosted grading system no longer requires Render or a separate Python web ser
 
    ```bash
    supabase link --project-ref gdecgfdgyimtkxwciart
-   supabase functions deploy campus360-ai
+   supabase functions deploy campus360-ai --use-api
    ```
 
 5. Ensure the Edge Function can use the project publishable key, then create a Gemini API key in Google AI Studio and store it as a Supabase Function secret. The publishable key is public but should be set in the function environment if the project does not expose `SUPABASE_ANON_KEY` by default. Never paste the Gemini key into a website file or commit it to Git:
@@ -44,6 +44,12 @@ The hosted grading system no longer requires Render or a separate Python web ser
    ```
 
    Provider/model availability and free-tier quotas can change. Check the current Google AI Studio API limits before relying on the free tier.
+
+## Free-plan and AI-provider limits
+
+The hosting design can run without Render. Supabase currently lists a Free plan with 500 MB database, 1 GB file storage, 50,000 monthly active users, and 500,000 Edge Function invocations. Free projects may be paused after one week of inactivity, so this is suitable for a low-traffic/free deployment but is not an uptime guarantee. Check the live Supabase limits before relying on it.
+
+The Gemini API is a separate provider. The `gemini-3.5-flash-lite` model is currently listed as an available model, but access to Gemini's free API tier is not guaranteed for every Google project/account. Check Google AI Studio's project tier before assuming AI requests will be free. Do not enable billing unless you approve possible API charges.
 
 ## Security
 

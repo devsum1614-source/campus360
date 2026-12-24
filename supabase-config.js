@@ -268,6 +268,99 @@
     return data?.signedUrl || null;
   }
 
+  // Render student marks from Supabase independently of the legacy Python API.
+  async function renderStudentGradesFromSupabase() {
+    const list = document.getElementById('publishedResultsList');
+    const marksBody = document.getElementById('internalMarksBody');
+    const semesterBody = document.getElementById('semesterResultsBody');
+    if (!list && !marksBody && !semesterBody) return;
+    try {
+      const profile = await getSessionProfile();
+      if (!profile || profile.role !== 'student' || profile.is_active !== true) return;
+      const marks = await listStudentMarks(profile.student_id || '');
+      const ia = new Map();
+      const semesters = [];
+      marks.forEach((m) => {
+        const type = String(m.assessment || '').toLowerCase();
+        if (type.includes('semester')) {
+          semesters.push(m);
+          return;
+        }
+        const code = String(m.subject || 'SUBJ').toUpperCase();
+        if (!ia.has(code)) ia.set(code, { code, subject: m.subject_name || code, ia1:'—', ia2:'—', ia3:'—', assign:'—', score:0, max:0, grade:m.standing || '—' });
+        const row = ia.get(code);
+        const value = `${m.score}/${m.max_score}`;
+        if (type === 'ia1' || type === 'ia-1') row.ia1 = value;
+        else if (type === 'ia2' || type === 'ia-2') row.ia2 = value;
+        else if (type === 'ia3' || type === 'ia-3') row.ia3 = value;
+        else row.assign = `${m.assessment}: ${value}`;
+        row.score += Number(m.score || 0);
+        row.max += Number(m.max_score || 0);
+        row.grade = m.standing || row.grade;
+      });
+      if (marksBody) {
+        marksBody.replaceChildren();
+        if (!ia.size) {
+          const tr = marksBody.insertRow(); const td = tr.insertCell();
+          td.colSpan = 8; td.textContent = 'No internal assessment results published yet.';
+        } else {
+          ia.forEach((m) => {
+            const tr = marksBody.insertRow();
+            [m.code,m.subject,m.ia1,m.ia2,m.ia3,m.assign,`${m.score}/${m.max}`,m.grade].forEach((v) => { const td = tr.insertCell(); td.textContent = String(v); });
+          });
+        }
+      }
+      if (semesterBody) {
+        semesterBody.replaceChildren();
+        if (!semesters.length) {
+          const tr = semesterBody.insertRow(); const td = tr.insertCell();
+          td.colSpan = 6; td.textContent = 'No semester examination results published yet.';
+        } else semesters.forEach((m) => {
+          const tr = semesterBody.insertRow();
+          const pct = m.max_score ? `${Math.round(Number(m.score) / Number(m.max_score) * 100)}%` : '—';
+          [m.subject_name || m.subject, String(m.createdAt || '').slice(0,4) || 'Current', m.max_score, m.score, pct, m.standing].forEach((v) => { const td = tr.insertCell(); td.textContent = String(v ?? '—'); });
+        });
+      }
+      if (list) {
+        list.replaceChildren();
+        const badge = document.getElementById('publishedResultsBadge');
+        if (badge) badge.textContent = `${marks.length} Published`;
+        if (!marks.length) {
+          const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'No published test results yet.'; list.appendChild(empty);
+        } else marks.forEach((m) => {
+          const card = document.createElement('div'); card.className = 'list-row';
+          const main = document.createElement('div'); main.className = 'list-row-main';
+          const heading = document.createElement('h3'); heading.textContent = `${m.subject_name || m.subject} · ${m.assessment}`;
+          const details = document.createElement('p'); details.textContent = `Score: ${m.score}/${m.max_score} · Approved by ${m.approvedBy || 'Faculty'}`;
+          main.append(heading, details);
+          if (m.feedback) { const feedback = document.createElement('p'); feedback.textContent = `Feedback: ${m.feedback}`; main.appendChild(feedback); }
+          const side = document.createElement('div'); side.style.display = 'flex'; side.style.gap = '8px'; side.style.alignItems = 'center';
+          const status = document.createElement('span'); status.className = 'pill-ok'; status.textContent = m.standing || 'Published'; side.appendChild(status);
+          if (m.file_name && m.file_path) {
+            const link = document.createElement('a'); link.className = 'btn-glass btn-sm'; link.href = '#'; link.textContent = m.file_name;
+            link.addEventListener('click', async (event) => {
+              event.preventDefault();
+              try {
+                const url = await createResultFileUrl(m.file_path);
+                if (url) global.open(url, '_blank', 'noopener');
+              } catch (error) { console.error('CAMPUS360 result download failed:', error); }
+            });
+            side.appendChild(link);
+          }
+          card.append(main, side); list.appendChild(card);
+        });
+      }
+    } catch (error) {
+      console.warn('CAMPUS360 student results could not be loaded:', error);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { renderStudentGradesFromSupabase(); });
+  } else {
+    renderStudentGradesFromSupabase();
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,

@@ -187,6 +187,9 @@
       .select('*')
       .order('id', { ascending: true });
     if (error) throw error;
+    if (document.getElementById('publishedResultsList')) {
+      window.setTimeout(() => { hydrateStudentResults(); }, 0);
+    }
     return data || [];
   }
 

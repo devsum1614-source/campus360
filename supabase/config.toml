@@ -1,0 +1,4 @@
+project_id = "gdecgfdgyimtkxwciart"
+
+[functions.campus360-ai]
+verify_jwt = true

@@ -57,12 +57,12 @@ function firstValue(item: any, keys: string[]) {
 function numericValue(value: any) {
   if (typeof value === "number") return value;
   if (typeof value !== "string") return Number.NaN;
-  const cleaned = value.replace(/[,\\s]/g, "").replace(/^(absent|ab|na|n\/a)$/i, "");
+  const cleaned = value.replace(/[,\s]/g, "").replace(/^(absent|ab|na|n\/a)$/i, "");
   return cleaned === "" ? Number.NaN : Number(cleaned);
 }
 function normalizeOne(item: any, defaults: any = {}) {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-  const usn = String(firstValue(item, ["usn","USN","studentUSN","student_usn","studentId","student_id","registerNumber","register_number","rollNumber","roll_number","rollNo","roll_no","regNo","reg_no"]) || "").trim().toUpperCase().replace(/\\s+/g, "");
+  const usn = String(firstValue(item, ["usn","USN","studentUSN","student_usn","studentId","student_id","registerNumber","register_number","rollNumber","roll_number","rollNo","roll_no","regNo","reg_no"]) || "").trim().toUpperCase().replace(/\s+/g, "");
   const subject = String(firstValue(item, ["subject","subjectCode","subject_code","courseCode","course_code","course","subjectName","subject_name"]) || defaults.subject || "").trim().toUpperCase();
   const assessment = String(firstValue(item, ["assessment","test_type","testType","exam","examType","exam_type","test","component"]) || defaults.assessment || "IA1").trim();
   const maxRaw = firstValue(item, ["maxScore","max_score","maximumMarks","maximum_marks","maxMarks","max_marks","totalMarks","total_marks","outOf","out_of"]);
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
           documentText = new TextDecoder().decode(Uint8Array.from(atob(fileData), c => c.charCodeAt(0)));
         }
       }
-      const prompt = `Extract every student result from this class result sheet. Return JSON only as {"results":[{"usn":"...","studentName":"...","subject":"...","subjectName":"...","assessment":"IA1","score":0,"maxScore":30,"feedback":"..."}]}. Uppercase USN and subject. Include every student row. Do not invent USNs or scores. Use defaults if fields are missing: ${JSON.stringify(defaults)}. For PDF input, extract the rows from the attached document.\n\n${documentText.slice(0,35000)}`;
+      const prompt = \`Read this college marksheet carefully. Return ONLY valid JSON in this exact shape: {"results":[{"usn":"USN/register/roll number","studentName":"student name","subject":"subject code","subjectName":"subject name","assessment":"assessment name","score":0,"maxScore":30,"feedback":""}]}. Map common column headings such as USN, USN No, Register Number, Roll No, Student Name, Name, Subject Code, Course Code, IA, Internal Assessment, Marks, Marks Obtained, Score, Max Marks, Maximum Marks, and Out Of. Convert numeric marks to numbers. Keep each student's own USN and marks together. Do not include header rows, totals, averages, or blank rows. Do not invent missing USNs or scores. If subject or assessment is absent, use these defaults: \${JSON.stringify(defaults)}. For PDF input, read the attached document.\\n\\n\${documentText.slice(0,35000)}\`;
       const result = await callGemini(prompt, apiKey, inlineData);
       const raw = Array.isArray(result.parsed) ? result.parsed : result.parsed?.results;
       if (!Array.isArray(raw)) return json({ error: "AI did not return a results list. Try a clearer file." }, 502);

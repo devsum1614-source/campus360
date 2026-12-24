@@ -100,29 +100,6 @@
     element.className = healthy ? 'pill-ok' : 'mini-badge';
   }
 
-  async function getAccessToken() {
-    const client = window.Campus360Supabase && window.Campus360Supabase.getClient();
-    if (!client) throw new Error("Campus360 sign-in is unavailable. Refresh and sign in again.");
-    const { data, error } = await client.auth.getSession();
-    if (error || !data || !data.session || !data.session.access_token) {
-      throw new Error("Your Campus360 session has expired. Please sign in again.");
-    }
-    return data.session.access_token;
-  }
-
-  async function request(path, options) {
-    const opts = Object.assign({}, options || {});
-    const headers = new Headers(opts.headers || {});
-    headers.set("Authorization", `Bearer ${await getAccessToken()}`);
-    opts.headers = headers;
-    const response = await fetch(`${API_BASE}${path}`, opts);
-    let data;
-    try { data = await response.json(); }
-    catch (_) { throw new Error('The grading service returned an unreadable response.'); }
-    if (!response.ok) throw new Error(data.error || `Grading service error (${response.status}).`);
-    return data;
-  }
-
   function jsonOptions(method, payload) {
     return {
       method,

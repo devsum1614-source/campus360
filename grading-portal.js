@@ -1,9 +1,11 @@
 (function () {
   'use strict';
 
-  const API_BASE = window.location.port === '3001'
-    ? '/api'
-    : 'http://127.0.0.1:3001/api';
+  const API_ORIGIN = window.CAMPUS360_GRADING_API_URL
+    || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'http://127.0.0.1:3001'
+      : 'https://campus360-grading.onrender.com');
+  const API_BASE = `${API_ORIGIN.replace(/\/+$/, '')}/api`;
   const role = document.body.dataset.portalRole;
   let adminAiSuggestion = false;
   let lecturerSuggestionContext = null;
@@ -18,8 +20,22 @@
     element.className = healthy ? 'pill-ok' : 'mini-badge';
   }
 
+  async function getAccessToken() {
+    const client = window.Campus360Supabase && window.Campus360Supabase.getClient();
+    if (!client) throw new Error("Campus360 sign-in is unavailable. Refresh and sign in again.");
+    const { data, error } = await client.auth.getSession();
+    if (error || !data || !data.session || !data.session.access_token) {
+      throw new Error("Your Campus360 session has expired. Please sign in again.");
+    }
+    return data.session.access_token;
+  }
+
   async function request(path, options) {
-    const response = await fetch(`${API_BASE}${path}`, options || {});
+    const opts = Object.assign({}, options || {});
+    const headers = new Headers(opts.headers || {});
+    headers.set("Authorization", `Bearer ${await getAccessToken()}`);
+    opts.headers = headers;
+    const response = await fetch(`${API_BASE}${path}`, opts);
     let data;
     try { data = await response.json(); }
     catch (_) { throw new Error('The grading service returned an unreadable response.'); }
@@ -108,6 +124,27 @@
         link.href = fileUrl(mark.id);
         link.textContent = mark.file_name;
         link.download = mark.file_name;
+        link.addEventListener("click", async (event) => {
+          event.preventDefault();
+          try {
+            const token = await getAccessToken();
+            const response = await fetch(fileUrl(mark.id), {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!response.ok) throw new Error(`Download failed (${response.status}).`);
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const download = document.createElement("a");
+            download.href = objectUrl;
+            download.download = mark.file_name;
+            document.body.appendChild(download);
+            download.click();
+            download.remove();
+            URL.revokeObjectURL(objectUrl);
+          } catch (error) {
+            setStatus("adminGradingStatus", error.message, false);
+          }
+        });
         fileCell.appendChild(link);
       } else {
         fileCell.textContent = '—';
@@ -158,7 +195,7 @@
     document.getElementById('markAiAssisted').value = 'false';
     const button = document.querySelector('#panel-3 button[onclick*="suggestLecturer"]');
     if (button) button.disabled = true;
-    setStatus('lecturerGradingStatus', 'Generating suggestion with local AI…', false);
+    setStatus('lecturerGradingStatus', 'Generating AI grading suggestion…', false);
     try {
       const result = await request('/grade/suggest', jsonOptions('POST', Object.assign(lecturerPayload(), {
         rubric: document.getElementById('lecturerRubric').value,
@@ -193,7 +230,7 @@
     document.getElementById('adminGradeFeedback').value = '';
     const button = document.getElementById('adminSuggestGradeBtn');
     button.disabled = true;
-    setStatus('adminGradingStatus', 'Generating suggestion with local AI…', false);
+    setStatus('adminGradingStatus', 'Generating AI grading suggestion…', false);
     try {
       const result = await request('/grade/suggest', jsonOptions('POST', {
         role: 'admin',

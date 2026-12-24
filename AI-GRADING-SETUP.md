@@ -1,6 +1,6 @@
 # CAMPUS360 AI Grading & Bulk Class Result Publisher (`g4f-working`)
 
-The grading API stores lecturer/admin-approved marks in a local SQLite database (`campus360-grading.sqlite3`) and uses **zero-auth `g4f` (`g4f-working`)** providers (`AgentTools/auto`, `Cloudflare/llama-3.3-70b`, `Cloudflare/gpt-oss-20b`, etc.) with automatic fallback—no Ollama installation and no paid API keys required.
+The grading API stores lecturer/admin-approved marks in SQLite (use a persistent Render disk for hosted deployments) and uses `g4f` (`g4f-working`) providers (`AgentTools/auto`, `Cloudflare/llama-3.3-70b`, `Cloudflare/gpt-oss-20b`, etc.) with automatic fallback—no Ollama installation and no paid API keys required.
 
 ## Features
 
@@ -22,7 +22,7 @@ The grading API stores lecturer/admin-approved marks in a local SQLite database 
    pip install g4f openpyxl pypdf
    ```
 
-3. Start the grading API (`127.0.0.1:3001`):
+3. For local development, start the grading API (`127.0.0.1:3001`):
 
    ```powershell
    python grading_server.py
@@ -44,3 +44,19 @@ Optional environment variables:
 | `CAMPUS360_GRADING_DB` | `campus360-grading.sqlite3` | SQLite results database path |
 | `CAMPUS360_G4F_WORKING` | `g4f_working/working_results.txt` | Verified zero-auth `provider|model|text` list |
 | `CAMPUS360_G4F_TIMEOUT` | `25` | Per-provider timeout in seconds before fallback |
+
+
+## Render deployment (Admin + Lecturer, any network)
+
+A Render Blueprint is included at `render.yaml`. Connect this repository to Render and create the service from that Blueprint (or create a Python Web Service manually).
+
+Required Render environment variables:
+- `SUPABASE_URL`: your Supabase project URL (same project used by `supabase-config.js`).
+- `SUPABASE_ANON_KEY`: the Supabase publishable/anon key used by the frontend (never use a service-role key here).
+- `CAMPUS360_ALLOWED_ORIGINS`: comma-separated exact frontend origins, e.g. `https://devsum1614-source.github.io`. Add any custom domain origin exactly as it appears in the browser.
+
+The Blueprint creates a persistent disk mounted at `/var/data` for the SQLite marks database. Keep the disk attached to the service to avoid losing published marks on redeploys. The API binds to Render's `PORT` and `0.0.0.0`.
+
+The Admin and Lecturer grading page sends the signed-in Supabase access token to the API. The API verifies that token with Supabase Auth and checks the user's active profile role on every protected request. Only active `admin` and `lecturer` profiles are allowed. The public `/api/health` endpoint is used by Render's health check.
+
+After deploying, set `window.CAMPUS360_GRADING_API_URL` before `grading-portal.js` if your Render service has a different hostname from `https://campus360-grading.onrender.com`.

@@ -147,7 +147,7 @@ Deno.serve(async (req) => {
       const skipped = raw.length - normalized.length;
       if (payload.autoPublish === true) {
         const { profile: p, user } = await requireStaff(req);
-        const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+        const sb = createClient(Deno.env.get("SUPABASE_URL")!, getPublishableKey(), {
           global: { headers: { Authorization: req.headers.get("Authorization")! } }, auth: { persistSession: false }
         });
         const records = normalized.map((r: any) => ({

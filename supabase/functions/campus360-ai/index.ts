@@ -47,19 +47,35 @@ async function callGemini(prompt: string, apiKey: string, inlineData?: { mimeTyp
   if (!text) throw new Error("AI provider returned an empty response.");
   return { parsed: extractJson(text), model };
 }
+function firstValue(item: any, keys: string[]) {
+  for ( (const key of keys) {
+    const value = item?.[key];
+    if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+  }
+  return undefined;
+}
+function numericValue(value: any) {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return Number.NaN;
+  const cleaned = value.replace(/[,\\s]/g, "").replace(/^(absent|ab|na|n\/a)$/i, "");
+  return cleaned === "" ? Number.NaN : Number(cleaned);
+}
 function normalizeOne(item: any, defaults: any = {}) {
-  const usn = String(item.usn || item.studentId || item.student_id || "").trim().toUpperCase();
-  const subject = String(item.subject || item.subjectCode || defaults.subject || "").trim().toUpperCase();
-  const assessment = String(item.assessment || item.test_type || defaults.assessment || "IA1").trim();
-  const maxScore = Number(item.maxScore ?? item.max_score ?? defaults.maxScore ?? 30);
-  const score = Number(item.score);
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const usn = String(firstValue(item, ["usn","USN","studentUSN","student_usn","studentId","student_id","registerNumber","register_number","rollNumber","roll_number","rollNo","roll_no","regNo","reg_no"]) || "").trim().toUpperCase().replace(/\\s+/g, "");
+  const subject = String(firstValue(item, ["subject","subjectCode","subject_code","courseCode","course_code","course","subjectName","subject_name"]) || defaults.subject || "").trim().toUpperCase();
+  const assessment = String(firstValue(item, ["assessment","test_type","testType","exam","examType","exam_type","test","component"]) || defaults.assessment || "IA1").trim();
+  const maxRaw = firstValue(item, ["maxScore","max_score","maximumMarks","maximum_marks","maxMarks","max_marks","totalMarks","total_marks","outOf","out_of"]);
+  const scoreRaw = firstValue(item, ["score","marks","mark","obtainedMarks","obtained_marks","marksObtained","marks_obtained","securedMarks","secured_marks","total","value"]);
+  const maxScore = numericValue(maxRaw ?? defaults.maxScore ?? 30);
+  const score = numericValue(scoreRaw);
   if (!usn || !subject || !assessment || !Number.isFinite(maxScore) || maxScore <= 0 ||
       !Number.isFinite(score) || score < 0 || score > maxScore) return null;
   return {
-    usn, student_name: String(item.studentName || item.student_name || "").trim(),
-    subject, subject_name: String(item.subjectName || item.subject_name || defaults.subjectName || "").trim(),
+    usn, student_name: String(firstValue(item, ["studentName","student_name","name","student"]) || "").trim(),
+    subject, subject_name: String(firstValue(item, ["subjectName","subject_name","courseName","course_name"]) || defaults.subjectName || "").trim(),
     assessment, score, max_score: maxScore, standing: standing(score, maxScore),
-    feedback: String(item.feedback || item.remarks || "").trim().slice(0, 5000),
+    feedback: String(firstValue(item, ["feedback","remarks","comment","comments"]) || "").trim().slice(0, 5000),
     ai_assisted: true,
   };
 }

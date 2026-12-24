@@ -109,6 +109,15 @@ Deno.serve(async (req) => {
       const fileData = String(payload.fileData || "");
       const rawText = String(payload.rawText || "");
       if (!fileData && !rawText) return json({ error: "Upload a result file or paste result text." }, 400);
+      if (rawText.length > 35000 || fileData.length > 14_000_000) {
+        return json({ error: "The selected file or pasted text is too large. Keep uploads under 10 MB." }, 413);
+      }
+      if (fileData) {
+        const ext = fileName.toLowerCase().split(".").pop();
+        if (!["csv", "txt", "json", "pdf", "xlsx", "xlsm"].includes(ext || "")) {
+          return json({ error: "Supported formats are CSV, TXT, JSON, PDF, XLSX and XLSM." }, 415);
+        }
+      }
       const defaults = {
         subject: String(payload.defaultSubject || "").toUpperCase(),
         subjectName: String(payload.defaultSubjectName || ""),

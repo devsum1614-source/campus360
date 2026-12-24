@@ -55,6 +55,11 @@ create policy "Results: staff upload"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'campus360-results' and public.is_lecturer_or_admin());
 
+drop policy if exists "Results: staff read" on storage.objects;
+create policy "Results: staff read"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'campus360-results' and public.is_lecturer_or_admin());
+
 drop policy if exists "Results: staff update" on storage.objects;
 create policy "Results: staff update"
   on storage.objects for update to authenticated

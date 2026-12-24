@@ -9,7 +9,7 @@ The hosted grading system no longer requires Render or a separate Python web ser
 - Preview before publishing, or one-step extract and publish.
 - Persistent grading records in Supabase Postgres.
 - Secure result attachments in a private Supabase Storage bucket.
-- Student result visibility through RLS using the student's USN.
+- Student result visibility through RLS using the student's USN, rendered in the existing Student Portal results section.
 - No Render service, Render disk, SQLite hosted database, or exposed AI key.
 
 ## One-time Supabase setup
@@ -30,9 +30,10 @@ The hosted grading system no longer requires Render or a separate Python web ser
    supabase functions deploy campus360-ai
    ```
 
-5. Create a Gemini API key in Google AI Studio and store it as a Supabase Function secret. Never paste it into a website file or commit it to Git:
+5. Ensure the Edge Function can use the project publishable key, then create a Gemini API key in Google AI Studio and store it as a Supabase Function secret. The publishable key is public but should be set in the function environment if the project does not expose `SUPABASE_ANON_KEY` by default. Never paste the Gemini key into a website file or commit it to Git:
 
    ```bash
+   supabase secrets set SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
    supabase secrets set GEMINI_API_KEY=YOUR_PRIVATE_GEMINI_API_KEY
    ```
 

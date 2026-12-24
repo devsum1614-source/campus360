@@ -1,11 +1,104 @@
 (function () {
   'use strict';
 
-  const API_ORIGIN = window.CAMPUS360_GRADING_API_URL
-    || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-      ? 'http://127.0.0.1:3001'
-      : 'https://campus360-grading.onrender.com');
-  const API_BASE = `${API_ORIGIN.replace(/\/+$/, '')}/api`;
+  const role = document.body.dataset.portalRole;
+  const getSupabase = () => {
+    const client = window.Campus360Supabase && window.Campus360Supabase.getClient();
+    if (!client) throw new Error("Supabase is not configured. Refresh and sign in again.");
+    return client;
+  };
+  const EDGE_FUNCTION = "campus360-ai";
+  let adminAiSuggestion = false;
+  let lecturerSuggestionContext = null;
+  let adminSuggestionContext = null;
+  let cachedMarks = [];
+  let bulkExtractedByRole = { lecturer: [], admin: [] };
+
+  function toMark(row) {
+    return {
+      id: row.id, usn: row.usn, studentName: row.student_name || "",
+      subject: row.subject, subject_name: row.subject_name || "",
+      test_type: row.assessment, assessment: row.assessment,
+      score: Number(row.score), max_score: Number(row.max_score),
+      standing: row.standing, feedback: row.feedback || "",
+      approvedBy: row.approved_by || "", aiAssisted: Boolean(row.ai_assisted),
+      file_name: row.file_name || "", file_path: row.file_path || "",
+      createdAt: row.created_at
+    };
+  }
+  async function request(path, options) {
+    const opts = Object.assign({ method: "GET" }, options || {});
+    const method = String(opts.method || "GET").toUpperCase();
+    const client = getSupabase();
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData.session) throw new Error("Your Campus360 session has expired. Please sign in again.");
+    const body = opts.body ? JSON.parse(opts.body) : {};
+    if (path === "/health") {
+      const { data, error } = await client.functions.invoke(EDGE_FUNCTION, { body: { action: "health", role } });
+      if (error) throw new Error(error.message || "AI function is unavailable.");
+      return data;
+    }
+    if (path === "/grade/suggest" || path === "/results/bulk-ai") {
+      const action = path === "/grade/suggest" ? "grade-suggest" : "bulk-extract";
+      const { data, error } = await client.functions.invoke(EDGE_FUNCTION, {
+        body: Object.assign({}, body, { action, role })
+      });
+      if (error) throw new Error(error.message || "AI request failed.");
+      if (data && data.error) throw new Error(data.error);
+      return data;
+    }
+    if (path === "/marks" && method === "GET") {
+      const url = new URLSearchParams(path.split("?")[1] || "");
+      let query = client.from("marks").select("*").order("created_at", { ascending: false });
+      const search = url.get("search");
+      if (search) query = query.or(`usn.ilike.%${search}%,subject.ilike.%${search}%`);
+      const { data, error } = await query;
+      if (error) throw error;
+      return { marks: (data || []).map(toMark) };
+    }
+    if (path === "/marks" && method === "POST") {
+      if (body.approved !== true) throw new Error("Review the mark and confirm approval before publishing.");
+      let filePath = "";
+      if (body.fileData && body.fileName) {
+        const bytes = Uint8Array.from(atob(body.fileData), c => c.charCodeAt(0));
+        filePath = `${String(body.usn || "").toUpperCase()}/${crypto.randomUUID()}_${String(body.fileName).replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error: uploadError } = await client.storage.from("campus360-results").upload(filePath, new Blob([bytes]), { upsert: true });
+        if (uploadError) throw uploadError;
+      }
+      const row = {
+        usn: String(body.usn || "").trim().toUpperCase(),
+        student_name: body.studentName || "", subject: String(body.subject || "").trim().toUpperCase(),
+        subject_name: body.subjectName || "", assessment: body.assessment || "",
+        score: Number(body.score), max_score: Number(body.maxScore),
+        standing: body.standing && body.standing !== "Auto" ? body.standing : (Number(body.score) / Number(body.maxScore) >= .8 ? "Distinction" : Number(body.score) / Number(body.maxScore) >= .6 ? "Good" : "Needs Focus"),
+        feedback: body.feedback || "", approved_by: body.approvedBy || role,
+        ai_assisted: body.aiAssisted === true, file_name: body.fileName || "", file_path: filePath
+      };
+      const { data, error } = await client.from("marks").upsert(row, { onConflict: "usn,subject,assessment" }).select("*").single();
+      if (error) throw error;
+      return { mark: toMark(data) };
+    }
+    if (path === "/marks/bulk" && method === "POST") {
+      if (body.approved !== true || !Array.isArray(body.results) || !body.results.length) throw new Error("Confirm approval and provide student results.");
+      const rows = body.results.map(r => ({
+        usn: String(r.usn || "").trim().toUpperCase(), student_name: r.studentName || "",
+        subject: String(r.subject || "").trim().toUpperCase(), subject_name: r.subjectName || "",
+        assessment: r.assessment || "", score: Number(r.score), max_score: Number(r.maxScore),
+        standing: r.standing || (Number(r.score) / Number(r.maxScore) >= .8 ? "Distinction" : Number(r.score) / Number(r.maxScore) >= .6 ? "Good" : "Needs Focus"),
+        feedback: r.feedback || "", approved_by: body.approvedBy || role, ai_assisted: r.aiAssisted !== false
+      }));
+      const { data, error } = await client.from("marks").upsert(rows, { onConflict: "usn,subject,assessment" }).select("*");
+      if (error) throw error;
+      return { ok: true, publishedCount: data.length, marks: data.map(toMark) };
+    }
+    const deleteMatch = path.match(/^\/marks\/(\d+)$/);
+    if (deleteMatch && method === "DELETE") {
+      const { error } = await client.from("marks").delete().eq("id", Number(deleteMatch[1]));
+      if (error) throw error;
+      return { deleted: true };
+    }
+    throw new Error("Unsupported grading operation.");
+  }
   const role = document.body.dataset.portalRole;
   let adminAiSuggestion = false;
   let lecturerSuggestionContext = null;
@@ -127,10 +220,10 @@
         link.addEventListener("click", async (event) => {
           event.preventDefault();
           try {
-            const token = await getAccessToken();
-            const response = await fetch(fileUrl(mark.id), {
-              headers: { Authorization: `Bearer ${token}` }
-            });
+            const client = getSupabase();
+            const { data, error } = await client.storage.from("campus360-results").createSignedUrl(mark.file_path, 60);
+            if (error || !data?.signedUrl) throw new Error(error?.message || "Could not create a secure download link.");
+            const response = await fetch(data.signedUrl);
             if (!response.ok) throw new Error(`Download failed (${response.status}).`);
             const blob = await response.blob();
             const objectUrl = URL.createObjectURL(blob);
@@ -356,8 +449,8 @@
     if (extractBtn) extractBtn.disabled = true;
     if (autoBtn) autoBtn.disabled = true;
     setStatus(statusId, autoPublish
-      ? `Analyzing "${file.name}" with g4f AI and publishing to all students…`
-      : `Analyzing "${file.name}" with g4f AI…`, false);
+      ? `Analyzing "${file.name}" with AI and publishing to all students…`
+      : `Analyzing "${file.name}" with AI…`, false);
 
     try {
       const fileData = await readFileAsBase64(file);
@@ -477,11 +570,11 @@
       const bulkStatusId = role === 'lecturer' ? 'lecturerBulkStatus' : 'adminBulkStatus';
       const ready = Boolean(health.aiAvailable || health.ollamaAvailable);
       if (ready) {
-        setStatus(statusId, `g4f AI ready (${health.model})`, true);
+        setStatus(statusId, `AI ready (${health.model})`, true);
         setStatus(bulkStatusId, `g4f AI ready (${health.model})`, true);
       } else {
-        setStatus(statusId, `g4f AI unavailable. Install g4f and restart grading_server.py; manual grading is still available.`, false);
-        setStatus(bulkStatusId, `g4f AI unavailable. Install g4f and restart grading_server.py.`, false);
+        setStatus(statusId, `AI is unavailable. Configure the Supabase GEMINI_API_KEY secret; manual grading is still available.`, false);
+        setStatus(bulkStatusId, `AI is unavailable. Configure the Supabase GEMINI_API_KEY secret.`, false);
       }
     }).catch((error) => {
       const statusId = role === 'lecturer' ? 'lecturerGradingStatus' : 'adminGradingStatus';

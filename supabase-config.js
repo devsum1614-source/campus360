@@ -280,6 +280,8 @@
     toggleUserStatus,
     listMaterials,
     publishMaterial,
-    removeMaterial
+    removeMaterial,
+    listStudentMarks,
+    createResultFileUrl
   };
 })(window);

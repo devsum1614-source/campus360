@@ -240,6 +240,34 @@
     if (error) throw error;
   }
 
+  // Student portal: published assessment results, protected by marks-table RLS.
+  async function listStudentMarks(studentId) {
+    const sb = getClient();
+    if (!sb) return [];
+    let query = sb.from('marks').select('*').order('created_at', { ascending: false });
+    if (studentId) query = query.eq('usn', String(studentId).trim().toUpperCase());
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data || []).map((r) => ({
+      id: r.id, usn: r.usn, studentName: r.student_name || '',
+      subject: r.subject, subject_name: r.subject_name || '',
+      test_type: r.assessment, assessment: r.assessment,
+      score: Number(r.score), max_score: Number(r.max_score),
+      standing: r.standing, feedback: r.feedback || '',
+      approvedBy: r.approved_by || 'Faculty', aiAssisted: Boolean(r.ai_assisted),
+      file_name: r.file_name || '', file_path: r.file_path || '',
+      approvedAt: r.created_at, createdAt: r.created_at
+    }));
+  }
+
+  async function createResultFileUrl(filePath) {
+    const sb = getClient();
+    if (!sb || !filePath) return null;
+    const { data, error } = await sb.storage.from('campus360-results').createSignedUrl(filePath, 60);
+    if (error) throw error;
+    return data?.signedUrl || null;
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,

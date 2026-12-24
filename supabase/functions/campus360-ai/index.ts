@@ -73,7 +73,7 @@ async function requireStaff(req: Request) {
   const url = Deno.env.get("SUPABASE_URL");
   const anon = getPublishableKey();
   if (!url) throw new Error("Supabase Edge Function configuration is incomplete.");
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) throw new Error("Sign in again. A valid Campus360 session is required.");
   const sb = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
   const { data: userData, error: userError } = await sb.auth.getUser(token);

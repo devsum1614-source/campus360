@@ -1,62 +1,67 @@
-# CAMPUS360 AI Grading & Bulk Class Result Publisher (`g4f-working`)
+# CAMPUS360 AI Grading — GitHub Pages + Supabase
 
-The grading API stores lecturer/admin-approved marks in SQLite (use a persistent Render disk for hosted deployments) and uses `g4f` (`g4f-working`) providers (`AgentTools/auto`, `Cloudflare/llama-3.3-70b`, `Cloudflare/gpt-oss-20b`, etc.) with automatic fallback—no Ollama installation and no paid API keys required.
+The hosted grading system no longer requires Render or a separate Python web server. GitHub Pages serves the existing frontend; Supabase Auth protects the Admin/Lecturer actions; Supabase Postgres stores marks; Supabase Storage stores optional result attachments; and a Supabase Edge Function calls the configured Gemini API.
 
 ## Features
 
-1. **AI Bulk Class Result Publisher** (`POST /api/results/bulk-ai` & `POST /api/marks/bulk`)
-   - Upload a single class result file (**CSV, Excel `.xlsx`, PDF, TXT, or JSON**) containing all students' marks.
-   - `g4f` AI extracts every student's USN, student name, subject, assessment, score, max score, and remarks, validates each score, computes standing (`>= 80%` Distinction, `>= 60%` Good, `< 60%` Needs Focus), and publishes each result directly to the student it belongs to.
-   - Supports 1-click **AI Extract & Publish to All Students** or 2-step **Preview AI Extraction First** -> **Publish All to Students**.
-2. **Single-Response AI Grading Assistant** (`POST /api/grade/suggest`)
-   - Suggests a score and evidence-based feedback from a rubric and student response for lecturer/admin review before publishing.
-3. **Student Portal Visibility**
-   - Every published result (score, standing, AI-assisted review feedback, and any attached marks card) immediately appears in the **Student Portal -> Marks & Results** tab filtered to that student's USN.
+- Lecturer and Admin AI grading suggestions.
+- Bulk class-result extraction from CSV, TXT, JSON, PDF, and XLSX files.
+- Preview before publishing, or one-step extract and publish.
+- Persistent grading records in Supabase Postgres.
+- Secure result attachments in a private Supabase Storage bucket.
+- Student result visibility through RLS using the student's USN.
+- No Render service, Render disk, SQLite hosted database, or exposed AI key.
 
-## Setup
+## One-time Supabase setup
 
-1. Install Python 3.10 or later.
-2. Install dependencies:
+1. Open the existing Supabase project used by `supabase-config.js`.
+2. In **SQL Editor**, run `supabase/migrations/20261224_campus360_grading.sql`.
+3. Install the Supabase CLI and sign in:
 
-   ```powershell
-   pip install g4f openpyxl pypdf
+   ```bash
+   npm install -g supabase
+   supabase login
    ```
 
-3. For local development, start the grading API (`127.0.0.1:3001`):
+4. From the repository root, link the project and deploy the Edge Function:
 
-   ```powershell
-   python grading_server.py
+   ```bash
+   supabase link --project-ref gdecgfdgyimtkxwciart
+   supabase functions deploy campus360-ai
    ```
 
-4. Start the main CAMPUS360 server (`127.0.0.1:5000`):
+5. Create a Gemini API key in Google AI Studio and store it as a Supabase Function secret. Never paste it into a website file or commit it to Git:
 
-   ```powershell
-   python campus360_server.py
+   ```bash
+   supabase secrets set GEMINI_API_KEY=YOUR_PRIVATE_GEMINI_API_KEY
    ```
 
-5. Open `http://127.0.0.1:5000/campus360-lecturer-portal.html`, `http://127.0.0.1:5000/campus360-admin-portal.html`, or `http://127.0.0.1:5000/campus360-student-profile.html`.
+   Optional model override:
 
-Optional environment variables:
+   ```bash
+   supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite
+   ```
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `CAMPUS360_GRADING_PORT` | `3001` | Grading API port |
-| `CAMPUS360_GRADING_DB` | `campus360-grading.sqlite3` | SQLite results database path |
-| `CAMPUS360_G4F_WORKING` | `g4f_working/working_results.txt` | Verified zero-auth `provider|model|text` list |
-| `CAMPUS360_G4F_TIMEOUT` | `25` | Per-provider timeout in seconds before fallback |
+   Provider/model availability and free-tier quotas can change. Check the current Google AI Studio API limits before relying on the free tier.
 
+## Security
 
-## Render deployment (Admin + Lecturer, any network)
+- The Edge Function validates the signed-in Supabase user and checks that their `profiles` row is active and has role `admin` or `lecturer`.
+- Database access uses the signed-in user's JWT and RLS policies; no service-role key is used by the browser or function.
+- Students can read only marks whose USN matches their active profile's `student_id`.
+- The result-file bucket is private; downloads use short-lived signed URLs.
+- AI API credentials belong only in Supabase Function secrets.
 
-A Render Blueprint is included at `render.yaml`. Connect this repository to Render and create the service from that Blueprint (or create a Python Web Service manually).
+## Hosting
 
-Required Render environment variables:
-- `SUPABASE_URL`: your Supabase project URL (same project used by `supabase-config.js`).
-- `SUPABASE_ANON_KEY`: the Supabase publishable/anon key used by the frontend (never use a service-role key here).
-- `CAMPUS360_ALLOWED_ORIGINS`: comma-separated exact frontend origins, e.g. `https://devsum1614-source.github.io`. Add any custom domain origin exactly as it appears in the browser.
+Keep the existing GitHub Pages deployment. The site URL remains:
 
-The Blueprint creates a persistent disk mounted at `/var/data` for the SQLite marks database. Keep the disk attached to the service to avoid losing published marks on redeploys. The API binds to Render's `PORT` and `0.0.0.0`.
+https://devsum1614-source.github.io/campus360/
 
-The Admin and Lecturer grading page sends the signed-in Supabase access token to the API. The API verifies that token with Supabase Auth and checks the user's active profile role on every protected request. Only active `admin` and `lecturer` profiles are allowed. The public `/api/health` endpoint is used by Render's health check.
+After merging the code changes, GitHub Pages will publish the frontend update. Supabase SQL migration and Edge Function deployment are separate one-time steps and must be completed before AI grading works.
 
-After deploying, set `window.CAMPUS360_GRADING_API_URL` before `grading-portal.js` if your Render service has a different hostname from `https://campus360-grading.onrender.com`.
+## Notes
+
+- AI output is a suggestion. Lecturers/Admins must review and approve marks before publishing.
+- Gemini API free-tier availability, quotas, and model IDs are controlled by Google and are not guaranteed by CAMPUS360.
+- Legacy `grading_server.py` remains in the repository for local development/reference only; the hosted frontend no longer calls the Render URL.

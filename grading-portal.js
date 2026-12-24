@@ -5,7 +5,7 @@
     || ((location.hostname === 'localhost' || location.hostname === '127.0.0.1')
       ? 'http://127.0.0.1:3001'
       : 'https://campus360-grading.onrender.com');
-  const API_BASE = `${API_ORIGIN.replace(/\\/+$/, '')}/api`;
+  const API_BASE = `${API_ORIGIN.replace(/\/+$/, '')}/api`;
   const role = document.body.dataset.portalRole;
   let adminAiSuggestion = false;
   let lecturerSuggestionContext = null;

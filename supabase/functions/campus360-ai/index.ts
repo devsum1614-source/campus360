@@ -34,8 +34,15 @@ async function callGemini(prompt: string, apiKey: string, inlineData?: { mimeTyp
       generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
     }),
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message || "AI provider request failed.");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const providerMessage = typeof data?.error?.message === "string"
+      ? data.error.message
+      : "AI provider request failed.";
+    // Keep the provider status in server logs and return a useful, non-secret
+    // diagnostic to the authenticated staff UI.
+    throw new Error(`GEMINI_HTTP_${response.status}: ${providerMessage}`);
+  }
   const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
   if (!text) throw new Error("AI provider returned an empty response.");
   return { parsed: extractJson(text), model };
@@ -175,7 +182,16 @@ Deno.serve(async (req) => {
     return json({ error: "Unknown AI action." }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected server error.";
-    const status = message.includes("session") ? 401 : message.includes("Only active") ? 403 : 500;
+    // Supabase invocation summaries do not include caught exceptions. Emit a
+    // server-side log entry so the exact failure is visible in Function Logs.
+    console.error("[campus360-ai] request failed", {
+      message,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    const status = message.includes("session") ? 401
+      : message.includes("Only active") ? 403
+      : message.startsWith("GEMINI_HTTP_") ? 502
+      : 500;
     return json({ error: message }, status);
   }
 });

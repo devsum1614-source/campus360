@@ -56,11 +56,24 @@ function normalizeOne(item: any, defaults: any = {}) {
     ai_assisted: true,
   };
 }
+function getPublishableKey() {
+  const keyMap = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  if (keyMap) {
+    try {
+      const parsed = JSON.parse(keyMap);
+      const key = parsed.default || Object.values(parsed)[0];
+      if (typeof key === "string" && key) return key;
+    } catch (_) { /* fall through to legacy key */ }
+  }
+  const legacy = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (legacy) return legacy;
+  throw new Error("Supabase publishable API key is unavailable in the Edge Function environment.");
+}
 async function requireStaff(req: Request) {
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const anon = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  if (!url || !anon) throw new Error("Supabase Edge Function configuration is incomplete.");
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const url = Deno.env.get("SUPABASE_URL");
+  const anon = getPublishableKey();
+  if (!url) throw new Error("Supabase Edge Function configuration is incomplete.");
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
   if (!token) throw new Error("Sign in again. A valid Campus360 session is required.");
   const sb = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
   const { data: userData, error: userError } = await sb.auth.getUser(token);

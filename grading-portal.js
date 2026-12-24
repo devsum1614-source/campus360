@@ -37,7 +37,21 @@
     if (path === "/health" || path === "/grade/suggest" || path === "/results/bulk-ai") {
       const action = path === "/health" ? "health" : path === "/grade/suggest" ? "grade-suggest" : "bulk-extract";
       const { data, error } = await client.functions.invoke(EDGE_FUNCTION, { body: Object.assign({}, body, { action, role }) });
-      if (error) throw new Error(error.message || "Supabase Edge Function request failed.");
+      if (error) {
+        let detail = error.message || "Supabase Edge Function request failed.";
+        // Supabase wraps non-2xx responses in FunctionsHttpError; surface the
+        // server's safe JSON error message instead of the generic status text.
+        try {
+          const response = error.context;
+          if (response && typeof response.clone === "function") {
+            const payload = await response.clone().json();
+            if (payload && typeof payload.error === "string" && payload.error.trim()) {
+              detail = payload.error.trim();
+            }
+          }
+        } catch (_) { /* retain the generic message if the response is not JSON */ }
+        throw new Error(detail);
+      }
       if (data && data.error) throw new Error(data.error);
       return data;
     }

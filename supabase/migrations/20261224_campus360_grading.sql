@@ -9,14 +9,14 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
       and p.role = 'admin'
       and p.is_active = true
   );
-$;
+$$;
 
 create or replace function public.is_lecturer_or_admin()
 returns boolean
@@ -24,14 +24,14 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.profiles p
     where p.id = (select auth.uid())
       and p.role in ('admin', 'lecturer')
       and p.is_active = true
   );
-$;
+$$;
 
 revoke all on function public.is_admin() from public;
 revoke all on function public.is_lecturer_or_admin() from public;
@@ -50,7 +50,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   if auth.uid() = old.id and not public.is_admin() then
     if new.role is distinct from old.role
@@ -62,7 +62,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_profile_privileges on public.profiles;
 create trigger protect_profile_privileges

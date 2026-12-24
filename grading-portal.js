@@ -535,7 +535,7 @@
       const ready = Boolean(health.aiAvailable || health.ollamaAvailable);
       if (ready) {
         setStatus(statusId, `AI ready (${health.model})`, true);
-        setStatus(bulkStatusId, `g4f AI ready (${health.model})`, true);
+        setStatus(bulkStatusId, `AI ready (${health.model})`, true);
       } else {
         setStatus(statusId, `AI is unavailable. Configure the Supabase GEMINI_API_KEY secret; manual grading is still available.`, false);
         setStatus(bulkStatusId, `AI is unavailable. Configure the Supabase GEMINI_API_KEY secret.`, false);

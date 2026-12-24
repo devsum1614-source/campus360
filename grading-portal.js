@@ -85,7 +85,7 @@
       if (error) throw error;
       return { ok: true, publishedCount: data.length, marks: data.map(toMark) };
     }
-    const deleteMatch = path.match(/^\\/marks\\/(\\d+)$/);
+    const deleteMatch = path.match(/^\/marks\/(\d+)$/);
     if (deleteMatch && method === "DELETE") {
       const { error } = await client.from("marks").delete().eq("id", Number(deleteMatch[1]));
       if (error) throw error;

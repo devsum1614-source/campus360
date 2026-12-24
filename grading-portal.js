@@ -124,6 +124,27 @@
         link.href = fileUrl(mark.id);
         link.textContent = mark.file_name;
         link.download = mark.file_name;
+        link.addEventListener("click", async (event) => {
+          event.preventDefault();
+          try {
+            const token = await getAccessToken();
+            const response = await fetch(fileUrl(mark.id), {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!response.ok) throw new Error(`Download failed (${response.status}).`);
+            const blob = await response.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const download = document.createElement("a");
+            download.href = objectUrl;
+            download.download = mark.file_name;
+            document.body.appendChild(download);
+            download.click();
+            download.remove();
+            URL.revokeObjectURL(objectUrl);
+          } catch (error) {
+            setStatus("adminGradingStatus", error.message, false);
+          }
+        });
         fileCell.appendChild(link);
       } else {
         fileCell.textContent = '—';

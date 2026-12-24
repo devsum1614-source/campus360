@@ -48,7 +48,7 @@ async function callGemini(prompt: string, apiKey: string, inlineData?: { mimeTyp
   return { parsed: extractJson(text), model };
 }
 function firstValue(item: any, keys: string[]) {
-  for ( (const key of keys) {
+  for (const key of keys) {
     const value = item?.[key];
     if (value !== undefined && value !== null && String(value).trim() !== "") return value;
   }

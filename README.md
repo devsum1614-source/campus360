@@ -1,8 +1,9 @@
 # CAMPUS360 – Smart College Management System
 
-### 🌐 Live Site: [https://devsum1614-source.github.io/campus360/](https://devsum1614-source.github.io/campus360/)
+### 🌐 Live Site (Student & Lecturer): [https://devsum1614-source.github.io/campus360/](https://devsum1614-source.github.io/campus360/)
+### 🔐 Admin Portal: [https://devsum1614-source.github.io/campus360/admin/](https://devsum1614-source.github.io/campus360/admin/)
 
-> Click the link above to open **CAMPUS360** directly in your browser (Student, Lecturer, and Admin portals).
+> Click the links above to open **CAMPUS360** (Student & Lecturer portals) or the dedicated **Admin Portal** directly in your browser.
 
 ---
 

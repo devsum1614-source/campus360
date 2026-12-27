@@ -278,3 +278,35 @@ create policy "Notes Bucket: lecturer or admin delete"
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- ============================================================================
+-- USN / Staff ID Login Resolver & Lecturer Student-Account Insert Policy
+-- ============================================================================
+create or replace function public.resolve_login_email(identifier text)
+returns text
+language sql
+security definer
+set search_path = public
+as $$
+  select email
+  from public.profiles
+  where upper(student_id) = upper(identifier)
+     or upper(staff_id)   = upper(identifier)
+     or upper(username)   = upper(identifier)
+  limit 1;
+$$;
+
+grant execute on function public.resolve_login_email(text) to anon, authenticated;
+
+drop policy if exists "Profiles: lecturer can insert students" on public.profiles;
+create policy "Profiles: lecturer can insert students"
+  on public.profiles
+  for insert
+  to authenticated
+  with check (
+    role = 'student'
+    and exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and p.role in ('admin', 'lecturer')
+    )
+  );

@@ -1476,7 +1476,8 @@
         <div class="form-row-2">
           <div class="form-field">
             <label for="uFullName">Full Name *</label>
-            <input id="uFullName" class="glass-input" placeholder="Enter full name" oninput="autoGenerateStaffId()" required>
+            <input id="uFullName" class="glass-input" placeholder="e.g. Dr. Ramesh Sharma" oninput="validateAdminFullName(this); autoGenerateStaffId();" required>
+            <small id="uFullNameHint" style="display:block;margin-top:4px;font-size:11px;color:var(--ink-500);">Letters only, min 3 characters</small>
           </div>
           <div class="form-field">
             <label for="uEmail">Email *</label>
@@ -2001,8 +2002,8 @@
         const semester = document.getElementById('uSemester').value.trim();
         const section = document.getElementById('uSection').value.trim().toUpperCase();
 
-        if (!fullName || fullName.length < 2) {
-          showToast('Full name must be at least 2 characters');
+        if (!fullName || !/^[A-Za-z][A-Za-z.\s]{2,59}$/.test(fullName) || fullName.replace(/[^A-Za-z]/g, '').length < 3) {
+          showToast('Enter a valid Full Name (letters only, at least 3 characters)');
           return;
         }
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -2254,20 +2255,31 @@
         if (isLec) autoGenerateStaffId();
       };
 
+      window.validateAdminFullName = function (inputEl) {
+        if (!inputEl) return;
+        const val = inputEl.value.trim();
+        const hint = document.getElementById('uFullNameHint');
+        if (!hint) return;
+        if (!val) {
+          hint.textContent = 'Letters only, min 3 characters';
+          hint.style.color = 'var(--ink-500)';
+          return;
+        }
+        const ok = /^[A-Za-z][A-Za-z.\s]{2,59}$/.test(val) && val.replace(/[^A-Za-z]/g, '').length >= 3;
+        hint.textContent = ok ? '✓ Valid name' : '✕ Use letters only (at least 3 letters, no numbers/symbols)';
+        hint.style.color = ok ? '#16a34a' : '#dc2626';
+      };
+
       window.autoGenerateStaffId = function () {
         const role = (document.getElementById('uRole')?.value || '').toLowerCase();
         if (role !== 'lecturer') return;
         const staffInput = document.getElementById('uStaffId');
         if (!staffInput || editingUserId) return;
-        const name = (document.getElementById('uFullName')?.value || '').trim();
-        const dept = (document.getElementById('uDepartment')?.value || '').trim();
-        const deptCode = dept.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GEN';
-        const nameTokens = name.replace(/[^A-Za-z\s]/g, '').trim().split(/\s+/).filter(Boolean);
-        const nameRef = nameTokens.length
-          ? (nameTokens[nameTokens.length - 1].slice(0, 3).toUpperCase())
-          : 'FAC';
+        const dept = (document.getElementById('uDepartment')?.value || '').trim().toLowerCase();
+        const deptMap = { 'computer science': 'CS', 'ec': 'EC', 'aiml': 'AI', 'csds': 'DS', 'aeronautics': 'AE' };
+        const deptCode = deptMap[dept] || dept.replace(/[^a-z]/g, '').slice(0, 2).toUpperCase() || 'FC';
         const nextNum = String(101 + state.users.filter((u) => u.role === 'lecturer').length);
-        staffInput.value = `FAC-${deptCode}-${nameRef}-${nextNum}`;
+        staffInput.value = `FAC-${deptCode}${nextNum}`;
       };
 
       function getAllMergedUsers() {

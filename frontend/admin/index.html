@@ -101,8 +101,8 @@
 
     <form id="adminLoginForm">
       <div class="field">
-        <label for="adminEmail">Administrator Email</label>
-        <input id="adminEmail" type="email" placeholder="admin@karavali.edu" autocomplete="username" required>
+        <label for="adminEmail">Administrator Email or Username</label>
+        <input id="adminEmail" type="text" placeholder="e.g. admin@karavali.edu or admin" autocomplete="username" required>
       </div>
       <div class="field">
         <label for="adminPassword">Password</label>
@@ -114,7 +114,9 @@
     <div id="adminStatus" class="status" role="status" aria-live="polite"></div>
 
     <div class="foot">
-      Karavali Group of Colleges • <a href="../campus360-login.html">Student / Lecturer Portal</a>
+      <a href="../campus360-reset-password.html?role=admin">Forgot Admin Password?</a>
+      &nbsp;•&nbsp;
+      <a href="../campus360-login.html">Student / Lecturer Portal</a>
     </div>
   </main>
 
@@ -167,6 +169,7 @@
           } catch (_) {}
 
           // 2. Try connected Supabase Auth
+          let sbMsg = '';
           if (window.Campus360Supabase && window.Campus360Supabase.isConfigured()) {
             const sbRes = await window.Campus360Supabase.signIn(email, password, 'admin');
             if (sbRes.ok) {
@@ -177,11 +180,30 @@
               setTimeout(() => { window.location.href = '../campus360-admin-portal.html'; }, 350);
               return;
             }
-            showStatus(sbRes.message || 'Invalid Admin credentials.', 'error');
-            return;
+            sbMsg = sbRes.message || '';
           }
 
-          showStatus('Could not reach Admin authentication service.', 'error');
+          // 3. Fallback: check local admin accounts in browser registry
+          try {
+            const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+            const idLower = email.toLowerCase();
+            const matched = localAccounts.find((acc) => {
+              if ((acc.role || '').toLowerCase() !== 'admin') return false;
+              const matchId = [acc.email, acc.username].filter(Boolean).some((v) => String(v).trim().toLowerCase() === idLower);
+              return matchId && acc.password === password;
+            });
+            if (matched) {
+              localStorage.setItem('campus360-token', 'local-' + Date.now());
+              localStorage.setItem('campus360-role', 'admin');
+              localStorage.setItem('campus360-auth-mode', 'local');
+              localStorage.setItem('campus360-user', JSON.stringify(matched));
+              showStatus(`Signed in as ${matched.fullName || matched.username} (Admin). Redirecting...`, 'success');
+              setTimeout(() => { window.location.href = '../campus360-admin-portal.html'; }, 350);
+              return;
+            }
+          } catch (_) {}
+
+          showStatus(sbMsg || 'Invalid Admin credentials. Make sure you use your registered Supabase Admin email & password.', 'error');
         } finally {
           btn.disabled = false;
           btn.textContent = 'Sign In to Admin Portal';

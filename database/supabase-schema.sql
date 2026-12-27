@@ -310,3 +310,46 @@ create policy "Profiles: lecturer can insert students"
       where p.id = auth.uid() and p.role in ('admin', 'lecturer')
     )
   );
+
+-- ============================================================================
+-- Global Events & Timetable Tables (visible to all Students, Lecturers, Admins)
+-- ============================================================================
+create table if not exists public.events (
+  id bigserial primary key,
+  created_by uuid references public.profiles(id) on delete set null,
+  title text not null,
+  event_date text not null,
+  venue text default '',
+  category text default 'Campus Event',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.timetable (
+  id bigserial primary key,
+  created_by uuid references public.profiles(id) on delete set null,
+  day text not null,
+  time text not null,
+  subject text not null,
+  faculty text default 'Faculty',
+  room text default '',
+  branch text default 'All',
+  created_at timestamptz not null default now()
+);
+
+alter table public.events enable row level security;
+alter table public.timetable enable row level security;
+
+drop policy if exists "Events: authenticated read" on public.events;
+create policy "Events: authenticated read" on public.events for select to authenticated using (true);
+drop policy if exists "Events: lecturer or admin manage" on public.events;
+create policy "Events: lecturer or admin manage" on public.events for all to authenticated
+  using (public.is_lecturer_or_admin()) with check (public.is_lecturer_or_admin());
+
+drop policy if exists "Timetable: authenticated read" on public.timetable;
+create policy "Timetable: authenticated read" on public.timetable for select to authenticated using (true);
+drop policy if exists "Timetable: lecturer or admin manage" on public.timetable;
+create policy "Timetable: lecturer or admin manage" on public.timetable for all to authenticated
+  using (public.is_lecturer_or_admin()) with check (public.is_lecturer_or_admin());
+
+grant select, insert, update, delete on public.events, public.timetable to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

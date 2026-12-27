@@ -262,6 +262,91 @@
     if (error) throw error;
   }
 
+  // Global Broadcasts: Announcements, Events & Timetable (synced to all users)
+  async function listAnnouncements() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+  async function publishAnnouncement(item) {
+    const sb = getClient();
+    if (!sb) return null;
+    const user = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('announcements').insert({
+      created_by: user ? user.id : null,
+      title: item.title,
+      category: item.category || 'circular',
+      target_section: item.target_section || 'All',
+      message: item.message || '',
+      authority: item.authority || 'Campus360 Admin'
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteAnnouncement(id) {
+    const sb = getClient();
+    if (!sb) return null;
+    await sb.from('announcements').delete().eq('id', id);
+  }
+
+  async function listEvents() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb.from('events').select('*').order('event_date', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+  async function publishEvent(item) {
+    const sb = getClient();
+    if (!sb) return null;
+    const user = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('events').insert({
+      created_by: user ? user.id : null,
+      title: item.title,
+      event_date: item.event_date,
+      venue: item.venue || '',
+      category: item.category || 'Campus Event'
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteEvent(id) {
+    const sb = getClient();
+    if (!sb) return null;
+    await sb.from('events').delete().eq('id', id);
+  }
+
+  async function listTimetable() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb.from('timetable').select('*').order('id', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+  async function publishTimetableSlot(item) {
+    const sb = getClient();
+    if (!sb) return null;
+    const user = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('timetable').insert({
+      created_by: user ? user.id : null,
+      day: item.day,
+      time: item.time,
+      subject: item.subject,
+      faculty: item.faculty || 'Faculty',
+      room: item.room || '',
+      branch: item.branch || 'All'
+    }).select().single();
+    if (error) throw error;
+    return data;
+  }
+  async function deleteTimetableSlot(id) {
+    const sb = getClient();
+    if (!sb) return null;
+    await sb.from('timetable').delete().eq('id', id);
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,
@@ -274,6 +359,15 @@
     toggleUserStatus,
     listMaterials,
     publishMaterial,
-    removeMaterial
+    removeMaterial,
+    listAnnouncements,
+    publishAnnouncement,
+    deleteAnnouncement,
+    listEvents,
+    publishEvent,
+    deleteEvent,
+    listTimetable,
+    publishTimetableSlot,
+    deleteTimetableSlot
   };
 })(window);

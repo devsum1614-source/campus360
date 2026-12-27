@@ -2614,15 +2614,20 @@
         let addedCount = 0;
         for (const slot of slotsToAdd) {
           let savedSlot = null;
-          try {
-            const res = await fetch(`${API_BASE}/api/timetable`, {
-              method: 'POST',
-              headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: `Bearer ${tok}` } : {}),
-              body: JSON.stringify(slot)
-            });
-            const data = await res.json();
-            if (res.ok && data.slot) savedSlot = data.slot;
-          } catch (_) {}
+          if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishTimetableSlot) {
+            try { savedSlot = await window.Campus360Supabase.publishTimetableSlot(slot); } catch (_) {}
+          }
+          if (!savedSlot) {
+            try {
+              const res = await fetch(`${API_BASE}/api/timetable`, {
+                method: 'POST',
+                headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: `Bearer ${tok}` } : {}),
+                body: JSON.stringify(slot)
+              });
+              const data = await res.json();
+              if (res.ok && data.slot) savedSlot = data.slot;
+            } catch (_) {}
+          }
           if (!savedSlot) {
             savedSlot = Object.assign({ id: Date.now() + Math.floor(Math.random() * 1000) }, slot);
           }
@@ -2652,19 +2657,36 @@
         const message = document.getElementById('admAnnMsg').value.trim();
         if (!title || !message) return;
 
+        const annPayload = {
+          title,
+          category,
+          target_section,
+          message,
+          authority: (state.admin && state.admin.fullName) || 'Campus360 Admin',
+          createdByRole: 'admin'
+        };
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishAnnouncement) {
+          try {
+            const saved = await window.Campus360Supabase.publishAnnouncement(annPayload);
+            if (saved) {
+              state.announcements.unshift(saved);
+              saveState();
+              renderAdminAnnouncements();
+              document.getElementById('admAnnTitle').value = '';
+              document.getElementById('admAnnMsg').value = '';
+              logAdminAction(`Published announcement to all portals: ${title}`, 'Announcement Published');
+              showToast('Announcement published live to everyone!');
+              return;
+            }
+          } catch (_) {}
+        }
+
         const tok = getAuthToken();
         try {
           const res = await fetch(`${API_BASE}/api/announcements`, {
             method: 'POST',
             headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: `Bearer ${tok}` } : {}),
-            body: JSON.stringify({
-              title,
-              category,
-              target_section,
-              message,
-              authority: (state.admin && state.admin.fullName) || 'Campus360 Admin',
-              createdByRole: 'admin'
-            })
+            body: JSON.stringify(annPayload)
           });
           const data = await res.json();
           if (res.ok && data.announcement) {
@@ -2712,6 +2734,22 @@
         const category = document.getElementById('admEvtCat').value.trim() || 'Campus Event';
         const venue = document.getElementById('admEvtVenue').value.trim();
         if (!title || !event_date || !venue) return;
+
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishEvent) {
+          try {
+            const saved = await window.Campus360Supabase.publishEvent({ title, event_date, venue, category });
+            if (saved) {
+              state.events.unshift(saved);
+              saveState();
+              renderAdminEvents();
+              document.getElementById('admEvtTitle').value = '';
+              document.getElementById('admEvtVenue').value = '';
+              logAdminAction(`Created event for all portals: ${title} (${event_date})`, 'Event Created');
+              showToast('Event published live to everyone!');
+              return;
+            }
+          } catch (_) {}
+        }
 
         const tok = getAuthToken();
         try {

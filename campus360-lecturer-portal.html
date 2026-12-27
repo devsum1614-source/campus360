@@ -3986,25 +3986,34 @@
         if (!title || !message) { showToast('Please enter Announcement Title and Message'); return; }
 
         let savedAnn = { id: Date.now(), title, message, category, target_section, authority: (state.faculty && state.faculty.fullName) || 'Faculty', created_at: new Date().toISOString() };
-        try {
-          const res = await apiFetch('/announcements', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              title,
-              message,
-              category,
-              target_section,
-              authority: (state.faculty && state.faculty.fullName) || 'Faculty',
-              createdByRole: 'lecturer'
-            })
-          });
-          const data = await res.json();
-          if (data.announcement) savedAnn = data.announcement;
-          else if (data.id) savedAnn.id = data.id;
-          setApiStatus(true);
-        } catch (_) {
-          setApiStatus(false);
+        let syncedCloud = false;
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishAnnouncement) {
+          try {
+            const sbRow = await window.Campus360Supabase.publishAnnouncement(savedAnn);
+            if (sbRow) { savedAnn = sbRow; syncedCloud = true; setApiStatus(true); }
+          } catch (_) {}
+        }
+        if (!syncedCloud) {
+          try {
+            const res = await apiFetch('/announcements', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title,
+                message,
+                category,
+                target_section,
+                authority: (state.faculty && state.faculty.fullName) || 'Faculty',
+                createdByRole: 'lecturer'
+              })
+            });
+            const data = await res.json();
+            if (data.announcement) savedAnn = data.announcement;
+            else if (data.id) savedAnn.id = data.id;
+            setApiStatus(true);
+          } catch (_) {
+            setApiStatus(false);
+          }
         }
 
         state.announcements.unshift(savedAnn);
@@ -4317,17 +4326,26 @@
         if (!Array.isArray(state.timetable)) state.timetable = [];
         for (const item of toPost) {
           let slot = Object.assign({ id: Date.now() + Math.floor(Math.random() * 1000) }, item);
-          try {
-            const res = await apiFetch('/timetable', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(Object.assign({}, item, { createdByRole: 'lecturer' }))
-            });
-            const data = await res.json();
-            if (data.slot) slot = data.slot;
-            setApiStatus(true);
-          } catch (_) {
-            setApiStatus(false);
+          let syncedCloud = false;
+          if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishTimetableSlot) {
+            try {
+              const sbSlot = await window.Campus360Supabase.publishTimetableSlot(item);
+              if (sbSlot) { slot = sbSlot; syncedCloud = true; setApiStatus(true); }
+            } catch (_) {}
+          }
+          if (!syncedCloud) {
+            try {
+              const res = await apiFetch('/timetable', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({}, item, { createdByRole: 'lecturer' }))
+              });
+              const data = await res.json();
+              if (data.slot) slot = data.slot;
+              setApiStatus(true);
+            } catch (_) {
+              setApiStatus(false);
+            }
           }
           state.timetable.push(slot);
         }

@@ -609,7 +609,7 @@
       position: absolute;
       top: 4px;
       left: 4px;
-      width: calc(33.333% - 2.66px);
+      width: calc(50% - 4px);
       height: calc(100% - 8px);
       border-radius: 999px;
       background: var(--lens-bg);
@@ -1039,7 +1039,7 @@
         <div class="liquid-lens" aria-hidden="true"></div>
         <label for="role-student" class="mode-tab tab-student">Student</label>
         <label for="role-lecturer" class="mode-tab tab-lecturer">Lecturer</label>
-        <label for="role-admin" class="mode-tab tab-admin">Admin</label>
+        <label for="role-admin" class="mode-tab tab-admin" style="display:none;" aria-hidden="true">Admin</label>
       </div>
 
       <!-- Student Login Form -->
@@ -1047,7 +1047,7 @@
         <div class="field-group">
           <label for="student-id">Student Roll Number or Email</label>
           <div class="input-wrap">
-            <input id="student-id" type="text" class="glass-input" name="identifier" placeholder="e.g. CS2026104" autocomplete="username" required>
+            <input id="student-id" type="text" class="glass-input" name="identifier" placeholder="e.g. 4KM23CS042" autocomplete="username" required>
           </div>
         </div>
         <div class="field-group">
@@ -1304,7 +1304,35 @@
 
         const email = identifierInput ? identifierInput.value.trim() : '';
         const password = passwordInput ? passwordInput.value : '';
-        if (!email || !password) return;
+        if (!email || !password) {
+          if (loginStatus) {
+            loginStatus.textContent = 'Please enter both your ID/Email and password.';
+            loginStatus.className = 'login-status visible error';
+          }
+          return;
+        }
+        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if (role === 'student' && !isEmail && !/^4KM\d{2}[A-Z]{2}\d{3}$/i.test(email)) {
+          if (loginStatus) {
+            loginStatus.textContent = 'Enter a valid Student Email or USN (e.g. 4KM23CS042).';
+            loginStatus.className = 'login-status visible error';
+          }
+          return;
+        }
+        if (role === 'lecturer' && !isEmail && !/^FAC-[A-Z0-9-]{3,14}$/i.test(email)) {
+          if (loginStatus) {
+            loginStatus.textContent = 'Enter a valid Faculty Email or Staff ID (e.g. FAC-CSE-101).';
+            loginStatus.className = 'login-status visible error';
+          }
+          return;
+        }
+        if (password.length < 6) {
+          if (loginStatus) {
+            loginStatus.textContent = 'Password must be at least 6 characters.';
+            loginStatus.className = 'login-status visible error';
+          }
+          return;
+        }
 
         const originalBtnText = submitBtn ? submitBtn.textContent : '';
         if (submitBtn) {
@@ -1368,6 +1396,40 @@
             } catch (_) {}
           }
 
+          // Fallback: check accounts created locally by Lecturer/Admin in this browser
+          try {
+            const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+            const idLower = email.trim().toLowerCase();
+            const matched = localAccounts.find((acc) => {
+              const accRole = (acc.role || 'student').toLowerCase();
+              if (accRole !== role) return false;
+              const matchId = [acc.usn, acc.email, acc.username, acc.rollNo, acc.staffId]
+                .filter(Boolean)
+                .some((v) => String(v).trim().toLowerCase() === idLower);
+              return matchId && acc.password === password;
+            });
+            if (matched) {
+              const storage = rememberInput && rememberInput.checked ? localStorage : sessionStorage;
+              try {
+                storage.setItem('campus360-token', 'local-' + Date.now());
+                storage.setItem('campus360-role', role);
+                storage.setItem('campus360-auth-mode', 'local');
+                storage.setItem('campus360-user', JSON.stringify(matched));
+              } catch (_) {}
+              if (loginStatus) {
+                loginStatus.textContent = `Signed in as ${matched.name || matched.fullName || matched.usn} (${role}). Redirecting...`;
+                loginStatus.className = 'login-status visible success';
+              }
+              const dest = role === 'admin'
+                ? 'campus360-admin-portal.html'
+                : role === 'lecturer'
+                  ? 'campus360-lecturer-portal.html'
+                  : 'campus360-student-profile.html';
+              setTimeout(() => { window.location.href = dest; }, 350);
+              return;
+            }
+          } catch (_) {}
+
           if (loginStatus) {
             loginStatus.textContent =
               localErrorMsg ||
@@ -1402,7 +1464,7 @@
         heading: 'Student Password Reset',
         subheading: 'Enter your registered Student Gmail or USN to receive a 6-digit verification code.',
         label: 'Student Gmail, College Email or USN',
-        placeholder: 'e.g. 4KV21CS001@karavali.edu or CS2026104',
+        placeholder: 'e.g. 4KM23CS042@karavali.edu or 4KM23CS042',
         title: 'Student Password Reset | CAMPUS360 – Karavali Group of Colleges'
       },
       lecturer: {

@@ -32,7 +32,22 @@
     const sb = getClient();
     if (!sb) return { ok: false, unconfigured: true, message: 'Supabase not configured yet.' };
 
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    let resolvedEmail = String(email || '').trim();
+    // Allow students/faculty to sign in with USN or Staff ID by resolving to their email
+    if (resolvedEmail && !resolvedEmail.includes('@')) {
+      const upper = resolvedEmail.toUpperCase();
+      try {
+        const { data: match } = await sb
+          .from('profiles')
+          .select('email')
+          .or(`student_id.ilike.${upper},username.ilike.${upper},staff_id.ilike.${upper}`)
+          .limit(1)
+          .maybeSingle();
+        if (match && match.email) resolvedEmail = match.email;
+      } catch (_) {}
+    }
+
+    const { data, error } = await sb.auth.signInWithPassword({ email: resolvedEmail, password });
     if (error || !data.user) {
       return { ok: false, message: (error && error.message) || 'Invalid email or password.' };
     }

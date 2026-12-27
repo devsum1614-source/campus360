@@ -1057,6 +1057,7 @@
       <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="0">Lecturer Profile</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="1">Assigned Students</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="2">Attendance</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="10">Timetable</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="3">Internal Marks &amp; Results</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="4">Notes &amp; Documents</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="5">Assignments</button>
@@ -1064,7 +1065,6 @@
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="7">Academic Events</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="8">Student Queries</button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="9">Activity History</button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="10">Timetable</button>
     </div>
   </nav>
 
@@ -1090,6 +1090,7 @@
       <button type="button" class="nav-item active" data-nav-tab="0">Lecturer Profile</button>
       <button type="button" class="nav-item" data-nav-tab="1">Assigned Students</button>
       <button type="button" class="nav-item" data-nav-tab="2">Attendance</button>
+      <button type="button" class="nav-item" data-nav-tab="10">Timetable</button>
       <button type="button" class="nav-item" data-nav-tab="3">Internal Marks &amp; Results</button>
       <button type="button" class="nav-item" data-nav-tab="4">Notes &amp; Documents</button>
       <button type="button" class="nav-item" data-nav-tab="5">Assignments</button>
@@ -1097,7 +1098,6 @@
       <button type="button" class="nav-item" data-nav-tab="7">Academic Events</button>
       <button type="button" class="nav-item" data-nav-tab="8">Student Queries</button>
       <button type="button" class="nav-item" data-nav-tab="9">Activity History</button>
-      <button type="button" class="nav-item" data-nav-tab="10">Timetable</button>
     </nav>
     <div class="drawer-footer">
       <button type="button" class="nav-item" id="drawerIdBtn">Digital Faculty ID Card</button>
@@ -1237,6 +1237,17 @@
     <!-- TAB 2: ATTENDANCE (ASSIGNED CLASSES • MANUAL ATTENDANCE MARKING)    -->
     <!-- =================================================================== -->
     <section class="tab-panel" id="panel-2">
+      <div class="glass-panel section-card" style="margin-bottom:16px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;">
+          <span class="pill-ok">Step 1: Pick Class &amp; Date</span>
+          <span style="color:var(--ink-500);">→</span>
+          <span class="mini-badge">Step 2: Tap Present / Absent</span>
+          <span style="color:var(--ink-500);">→</span>
+          <span class="mini-badge">Step 3: Save &amp; Update No-Due</span>
+        </div>
+        <span class="mini-badge" id="noDueSummaryBadge">No-Due: 0 Cleared</span>
+      </div>
+
       <div class="two-col-asym">
         <div class="glass-panel section-card">
           <div class="section-title">
@@ -1277,47 +1288,63 @@
           </div>
 
           <div class="form-field">
-            <label for="attClassSelect">Select Assigned Class</label>
-            <select id="attClassSelect" class="glass-select" onchange="renderClassRoster()"></select>
+            <label for="attClassSelect">1. Select Assigned Class</label>
+            <select id="attClassSelect" class="glass-select" onchange="renderClassRoster(); renderNoDueTable();"></select>
           </div>
 
           <div class="form-field">
-            <label for="attDate">Attendance Date</label>
+            <label for="attDate">2. Attendance Date</label>
             <input id="attDate" class="glass-input" type="date" onchange="renderClassRoster()">
           </div>
 
+          <div class="form-field">
+            <label for="attSessionMode">3. Session Engagement Format</label>
+            <select id="attSessionMode" class="glass-select">
+              <option value="Interactive 10–15m Blocks">Interactive 10–15m Blocks</option>
+              <option value="Case Study / Group Problem-Solving">Case Study / Group Problem-Solving</option>
+              <option value="Low-Stakes In-Class Exercise">Low-Stakes In-Class Exercise</option>
+              <option value="Practical / Lab Session">Practical / Lab Session</option>
+              <option value="Standard Lecture">Standard Lecture</option>
+            </select>
+          </div>
+
           <div class="inline-actions" style="margin-bottom:14px;">
-            <button type="button" class="btn-glass btn-sm" onclick="bulkSetRosterStatus('Present')">Mark All Present</button>
-            <button type="button" class="btn-glass btn-sm" onclick="bulkSetRosterStatus('Absent')">Mark All Absent</button>
+            <button type="button" class="btn-glass btn-sm" onclick="bulkSetRosterStatus('Present')">✓ Mark All Present</button>
+            <button type="button" class="btn-glass btn-sm" onclick="bulkSetRosterStatus('Absent')">✕ Mark All Absent</button>
           </div>
 
           <button type="button" class="btn-primary btn-block" onclick="saveClassAttendance()">Save Class Attendance</button>
 
-          <div class="form-section-title" style="margin-top:22px;">Quick Single Student Entry</div>
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="attUsn">Student USN</label>
-              <input id="attUsn" class="glass-input" list="studentUsnList" placeholder="e.g. 1RV23CS001">
+          <details style="margin-top:20px;padding:12px;border-radius:14px;background:var(--sub-bg);border:1px solid var(--sub-border);">
+            <summary style="cursor:pointer;font-weight:600;font-size:13px;">Quick Single Student Entry (Optional)</summary>
+            <div style="margin-top:12px;">
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="attUsn">Student USN</label>
+                  <input id="attUsn" class="glass-input" list="studentUsnList" placeholder="e.g. 4KM23CS042">
+                </div>
+                <div class="form-field">
+                  <label for="attStatus">Status</label>
+                  <select id="attStatus" class="glass-select">
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Excused">Excused (Medical / Approved)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="attSub">Subject Code</label>
+                <input id="attSub" class="glass-input" placeholder="e.g. CS501">
+              </div>
+              <button type="button" class="btn-glass btn-block" onclick="saveAttendance()">Mark Individual USN</button>
             </div>
-            <div class="form-field">
-              <label for="attStatus">Status</label>
-              <select id="attStatus" class="glass-select">
-                <option value="Present">Present</option>
-                <option value="Absent">Absent</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="attSub">Subject Code</label>
-            <input id="attSub" class="glass-input" placeholder="e.g. CS501">
-          </div>
-          <button type="button" class="btn-glass btn-block" onclick="saveAttendance()">Mark Individual USN</button>
+          </details>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:18px;">
           <div class="glass-panel section-card">
             <div class="section-title">
-              <h2>Class Roster — Manual Attendance</h2>
+              <h2>Class Roster — Daily Attendance</h2>
               <span class="mini-badge" id="rosterCountBadge">0 Students</span>
             </div>
             <div class="table-wrap">
@@ -1333,6 +1360,39 @@
                 <tbody id="attRosterBody"></tbody>
               </table>
             </div>
+          </div>
+
+          <div class="glass-panel section-card">
+            <div class="section-title" style="flex-wrap:wrap;gap:8px;">
+              <h2>Student No-Due Clearance</h2>
+              <div class="inline-actions">
+                <button type="button" class="btn-glass btn-sm" onclick="bulkSetNoDue('Cleared')">✓ Clear All</button>
+                <button type="button" class="btn-glass btn-sm" onclick="bulkSetNoDue('Pending')">↺ Reset Pending</button>
+              </div>
+            </div>
+            <p style="color:var(--ink-500);font-size:13px;margin:0 0 12px;">Track and approve each student's No-Due status (Attendance, Lab, Assignment &amp; Library clearance) before exams.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>USN</th>
+                    <th>Student Name</th>
+                    <th>No-Due Status</th>
+                    <th>Clearance Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="noDueTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-panel section-card" style="border-left:4px solid #f59e0b;">
+            <div class="section-title" style="flex-wrap:wrap;gap:8px;">
+              <h2>Early-Alert Attendance Watchlist (&lt;75%)</h2>
+              <span class="mini-badge" id="earlyAlertCountBadge">0 Flagged</span>
+            </div>
+            <p style="color:var(--ink-500);font-size:13px;margin:0 0 10px;">Automatically flags students whose attendance drops below 75% so you can reach out early and support them.</p>
+            <div id="earlyAlertList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
           <div class="glass-panel section-card">
@@ -1363,6 +1423,31 @@
     <!-- TAB 3: INTERNAL MARKS & STUDENT RESULTS (AUTHORITY TO ADD RESULTS)  -->
     <!-- =================================================================== -->
     <section class="tab-panel" id="panel-3">
+      <div class="glass-panel section-card" style="margin-bottom:20px;border-left:4px solid var(--sky-500, #0ea5e9);">
+        <div class="section-title" style="margin-bottom:10px;">
+          <h2>How Campus360 AI Works</h2>
+          <span class="pill-ok">Live AI Workflow</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;font-size:13px;">
+          <div style="padding:12px;border-radius:12px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);">
+            <strong>1. Upload or Paste</strong>
+            <p style="margin:4px 0 0;color:var(--ink-500);">Upload a class marks sheet (CSV, TXT, JSON, XLSX, PDF) or paste a single student's answer + rubric.</p>
+          </div>
+          <div style="padding:12px;border-radius:12px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);">
+            <strong>2. AI Analysis</strong>
+            <p style="margin:4px 0 0;color:var(--ink-500);">Uses local <code>g4f</code> AI server when running, or automatically switches to the <strong>Built-in Browser AI</strong> so it always works.</p>
+          </div>
+          <div style="padding:12px;border-radius:12px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);">
+            <strong>3. Review &amp; Verify</strong>
+            <p style="margin:4px 0 0;color:var(--ink-500);">AI extracts each student's USN, score, VTU standing, and remarks — nothing is final until you review.</p>
+          </div>
+          <div style="padding:12px;border-radius:12px;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.2);">
+            <strong>4. Publish to Students</strong>
+            <p style="margin:4px 0 0;color:var(--ink-500);">Click Publish to assign each result directly to the matching student's USN ledger.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="glass-panel section-card" style="margin-bottom:20px;">
         <div class="section-title">
           <h2>AI Bulk Class Result Publisher</h2>
@@ -1454,7 +1539,7 @@
 
           <div class="form-field">
             <label for="markUsn">Student USN</label>
-            <input id="markUsn" class="glass-input" list="studentUsnList" placeholder="e.g. 1RV23CS001">
+            <input id="markUsn" class="glass-input" list="studentUsnList" placeholder="e.g. 4KM23CS042">
           </div>
           <div class="form-row-2">
             <div class="form-field">
@@ -1870,9 +1955,15 @@
     <section class="tab-panel" id="panel-10">
       <div class="two-col-asym">
         <div class="glass-panel section-card">
-          <div class="section-title">
-            <h2>Post Class Timetable Slot</h2>
-            <span class="mini-badge">Synced Live</span>
+          <div class="section-title" style="flex-wrap:wrap;gap:8px;">
+            <h2>Smart Day Timetable Builder</h2>
+            <span class="mini-badge">Synced Live • 1-Click Day</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:12px;">
+            <span class="mini-badge">1. Non-negotiables first</span>
+            <span class="mini-badge">2. Heavy theory when sharp</span>
+            <span class="mini-badge">3. 50m sprints + 15m recap</span>
+            <span class="mini-badge">4. Protected buffer zone</span>
           </div>
           <div class="form-row-2">
             <div class="form-field">
@@ -1887,31 +1978,26 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="lecTtTime">Time Slot</label>
-              <input id="lecTtTime" class="glass-input" placeholder="e.g. 10:00 AM – 11:00 AM">
-            </div>
-          </div>
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="lecTtSubject">Subject</label>
-              <input id="lecTtSubject" class="glass-input" placeholder="e.g. CS502 – Operating Systems">
-            </div>
-            <div class="form-field">
-              <label for="lecTtFaculty">Faculty Name</label>
-              <input id="lecTtFaculty" class="glass-input" placeholder="e.g. Prof. Rao">
-            </div>
-          </div>
-          <div class="form-row-2">
-            <div class="form-field">
-              <label for="lecTtRoom">Room / Lab</label>
-              <input id="lecTtRoom" class="glass-input" placeholder="e.g. LH-204">
-            </div>
-            <div class="form-field">
               <label for="lecTtBranch">Branch / Sem</label>
               <input id="lecTtBranch" class="glass-input" placeholder="e.g. CSE Sem 5">
             </div>
           </div>
-          <button type="button" class="btn-primary btn-block" onclick="postLecturerTimetable()">Add Timetable Slot</button>
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="lecTtFaculty">Faculty Name</label>
+              <input id="lecTtFaculty" class="glass-input" placeholder="e.g. Prof. Rao">
+            </div>
+            <div class="form-field">
+              <label for="lecTtRoom">Default Room / Lab</label>
+              <input id="lecTtRoom" class="glass-input" placeholder="e.g. LH-204">
+            </div>
+          </div>
+          <div class="inline-actions" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-glass btn-sm" onclick="loadSmartLecturerDay()">⚡ Load Smart Day (Sprints + Buffer)</button>
+            <button type="button" class="btn-glass btn-sm" onclick="addLecturerTtRow()">+ Add Block</button>
+          </div>
+          <div id="lecTtBuilderRows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+          <button type="button" class="btn-primary btn-block" onclick="postLecturerTimetable()">Publish Entire Day's Timetable</button>
         </div>
 
         <div class="glass-panel section-card">
@@ -1956,7 +2042,8 @@
         <div class="form-row-2">
           <div class="form-field">
             <label for="stFormUsn">USN / Login ID *</label>
-            <input id="stFormUsn" class="glass-input" placeholder="e.g. 4KV24CS001">
+            <input id="stFormUsn" class="glass-input" maxlength="10" placeholder="e.g. 4KM23CS042" oninput="handleUsnLiveInput(this)">
+            <small id="stFormUsnHint" style="display:block;margin-top:4px;font-size:12px;color:var(--ink-500);">Format: 4KM + Year(2d) + Branch(2L) + Roll(3d), e.g. 4KM23CS042</small>
           </div>
           <div class="form-field">
             <label for="stFormPassword">Account Password <span id="stPassHint" style="font-weight:500;color:var(--ink-500);">(min 8 chars)</span></label>
@@ -1969,7 +2056,7 @@
         <div class="form-row-2">
           <div class="form-field">
             <label for="stFormEmail">Official College Email *</label>
-            <input id="stFormEmail" class="glass-input" type="email" placeholder="e.g. 4kv24cs001@karavali.edu">
+            <input id="stFormEmail" class="glass-input" type="email" placeholder="e.g. 4km23cs042@karavali.edu">
           </div>
           <div class="form-field">
             <label for="stFormGmail">Registered Personal Gmail</label>
@@ -1985,7 +2072,7 @@
           </div>
           <div class="form-field">
             <label for="stFormRollNo">Roll Number</label>
-            <input id="stFormRollNo" class="glass-input" placeholder="e.g. CS2026104">
+            <input id="stFormRollNo" class="glass-input" placeholder="e.g. 042 (auto-matched from USN)">
           </div>
         </div>
         <div class="form-row-3">
@@ -2686,6 +2773,41 @@
       };
       studentModal.addEventListener('click', (e) => { if (e.target === studentModal) closeStudentModal(); });
 
+      const VALID_BRANCH_CODES = new Set(['CS','IS','EC','EE','ME','CV','AI','DS','CY','CB','AD','CD','BT','RI','AM','CI']);
+      window.validateCollegeUsn = function (raw) {
+        const val = String(raw || '').trim().toUpperCase();
+        if (!val) return { ok: false, message: 'USN is required (e.g. 4KM23CS042)' };
+        if (/[^A-Z0-9]/.test(val)) return { ok: false, message: 'USN cannot contain spaces or symbols — only letters and numbers' };
+        if (!val.startsWith('4KM')) return { ok: false, message: 'College USN must start with 4KM (e.g. 4KM23CS042)' };
+        if (val.length !== 10) return { ok: false, message: `USN must be exactly 10 characters (currently ${val.length}): 4KM + YY + BB + RRR` };
+        const yr = val.slice(3, 5);
+        const br = val.slice(5, 7);
+        const roll = val.slice(7, 10);
+        if (!/^\d{2}$/.test(yr) || Number(yr) < 18 || Number(yr) > 35) return { ok: false, message: 'Invalid admission year in USN (expected 2 digits, e.g. 23 or 24)' };
+        if (!/^[A-Z]{2}$/.test(br) || !VALID_BRANCH_CODES.has(br)) return { ok: false, message: `Invalid branch code "${br}" in USN (use e.g. CS, IS, EC, EE, ME, CV, AI, DS)` };
+        if (!/^\d{3}$/.test(roll) || roll === '000') return { ok: false, message: 'Invalid roll number in USN (must be 001–999)' };
+        return { ok: true, usn: val, year: yr, branch: br, roll };
+      };
+
+      window.handleUsnLiveInput = function (inputEl) {
+        if (!inputEl) return;
+        const cleaned = inputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+        if (inputEl.value !== cleaned) inputEl.value = cleaned;
+        const hint = document.getElementById('stFormUsnHint');
+        const rollEl = document.getElementById('stFormRollNo');
+        if (!cleaned) {
+          if (hint) { hint.textContent = 'Format: 4KM + Year(2d) + Branch(2L) + Roll(3d), e.g. 4KM23CS042'; hint.style.color = 'var(--ink-500)'; }
+          return;
+        }
+        const res = validateCollegeUsn(cleaned);
+        if (res.ok) {
+          if (hint) { hint.textContent = `✓ Valid College USN • Year 20${res.year} • Branch ${res.branch} • Roll ${res.roll}`; hint.style.color = '#16a34a'; }
+          if (rollEl) rollEl.value = res.roll;
+        } else {
+          if (hint) { hint.textContent = `✕ ${res.message}`; hint.style.color = '#dc2626'; }
+        }
+      };
+
       window.saveStudentProfileModal = async function () {
         const usn = document.getElementById('stFormUsn').value.trim().toUpperCase();
         const password = document.getElementById('stFormPassword').value.trim();
@@ -2696,6 +2818,47 @@
 
         if (!usn || !name || !branch || !email) {
           showToast('Please fill USN, Full Name, Branch, and Official Email');
+          return;
+        }
+        const usnCheck = validateCollegeUsn(usn);
+        if (!usnCheck.ok) {
+          showToast(usnCheck.message);
+          return;
+        }
+        const rollNoInput = document.getElementById('stFormRollNo').value.trim().toUpperCase();
+        const expectedRoll = usn.slice(-3);
+        if (rollNoInput && rollNoInput !== expectedRoll && rollNoInput !== usn) {
+          showToast(`Roll Number (${rollNoInput}) must match the USN roll digits (${expectedRoll}) or full USN (${usn})`);
+          return;
+        }
+        if (!rollNoInput) {
+          document.getElementById('stFormRollNo').value = expectedRoll;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Please enter a valid Official Email address');
+          return;
+        }
+        if (name.length < 2) {
+          showToast('Full Name must be at least 2 characters');
+          return;
+        }
+        if (!editingStudentUsn && state.students.some((s) => String(s.usn || '').toUpperCase() === usn)) {
+          showToast(`Student USN ${usn} already exists`);
+          return;
+        }
+        const semVal = Number(document.getElementById('stFormSemester').value || 5);
+        if (Number.isNaN(semVal) || semVal < 1 || semVal > 8) {
+          showToast('Semester must be between 1 and 8');
+          return;
+        }
+        const phoneVal = document.getElementById('stFormPhone').value.trim();
+        if (phoneVal && !/^\d{10}$/.test(phoneVal.replace(/[\s+-]/g, '').slice(-10))) {
+          showToast('Phone number must be a valid 10-digit number');
+          return;
+        }
+        const cgpaRaw = document.getElementById('stFormCgpa').value.trim();
+        if (cgpaRaw && (Number.isNaN(Number(cgpaRaw)) || Number(cgpaRaw) < 0 || Number(cgpaRaw) > 10)) {
+          showToast('CGPA must be between 0 and 10');
           return;
         }
         if (!editingStudentUsn && password.length < 8) {
@@ -2729,6 +2892,49 @@
         };
         if (password) payload.password = password;
 
+        let supabaseSaved = false;
+        let supabaseError = '';
+        if (!editingStudentUsn && isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.createUserAccount) {
+          try {
+            await window.Campus360Supabase.createUserAccount({
+              fullName: name,
+              username: usn,
+              email,
+              password,
+              role: 'student',
+              department: branch,
+              studentId: usn,
+              semester: String(payload.semester || ''),
+              section: payload.section || 'A'
+            });
+            supabaseSaved = true;
+          } catch (err) {
+            supabaseError = (err && err.message) || 'Supabase account sync failed';
+          }
+        }
+
+        // Always persist credentials to shared local account registry so the student can log in immediately
+        try {
+          const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+          const accIdx = localAccounts.findIndex((a) => String(a.usn || '').toUpperCase() === usn);
+          const accRecord = {
+            role: 'student',
+            usn,
+            username: usn,
+            rollNo: payload.rollNo || usn,
+            name,
+            fullName: name,
+            email,
+            branch,
+            semester: payload.semester,
+            section: payload.section,
+            password: password || (accIdx >= 0 ? localAccounts[accIdx].password : '')
+          };
+          if (accIdx >= 0) localAccounts[accIdx] = Object.assign({}, localAccounts[accIdx], accRecord);
+          else localAccounts.unshift(accRecord);
+          localStorage.setItem('campus360-local-accounts-v1', JSON.stringify(localAccounts));
+        } catch (_) {}
+
         try {
           if (editingStudentUsn) {
             await apiFetch(`/students/${encodeURIComponent(usn)}`, {
@@ -2745,7 +2951,7 @@
           }
           setApiStatus(true);
         } catch (_) {
-          setApiStatus(false);
+          setApiStatus(supabaseSaved);
         }
 
         const idx = state.students.findIndex((s) => s.usn === usn);
@@ -2757,7 +2963,9 @@
         } else {
           state.students.unshift(Object.assign({}, payload, { documents: tempNewStudentDocs.slice() }));
           logActivity(`Created student account for ${name} (${usn} • ${branch})`, 'Student Account Created', `${name} (${usn}) added to ${branch}.`);
-          showToast(`Student account created for ${name} (${branch})`);
+          showToast(supabaseSaved
+            ? `Student account created & synced to cloud for ${name} (${usn})`
+            : `Student account created for ${name} (${usn}) — ready to log in!${supabaseError ? ' (Local sync)' : ''}`);
         }
         editingStudentUsn = usn;
         document.getElementById('stFormUsn').readOnly = true;
@@ -2766,6 +2974,7 @@
         loadStudents();
         renderClassRoster();
         loadSubmissions();
+        closeStudentModal();
       };
 
       function getCurrentModalDocs() {
@@ -4047,37 +4256,114 @@
         } catch (_) {}
       };
 
+      const SMART_DAY_TEMPLATE = [
+        { time: '09:00 AM – 09:50 AM', subject: 'Core Theory / Math (High Focus)', tag: '50m Sprint' },
+        { time: '10:00 AM – 10:50 AM', subject: 'Coding / Problem Solving (High Focus)', tag: '50m Sprint' },
+        { time: '11:15 AM – 01:15 PM', subject: 'Practical / Lab Session (Non-Negotiable)', tag: 'Lab' },
+        { time: '02:00 PM – 02:50 PM', subject: 'Lighter Review / Assignments', tag: 'Moderate' },
+        { time: '03:00 PM – 03:20 PM', subject: 'Same-Day Lecture Notes Recap (15–20m)', tag: 'Recap' },
+        { time: '03:30 PM – 04:30 PM', subject: 'Protected Buffer / Catch-Up Window', tag: 'Buffer Zone' }
+      ];
+
+      window.addLecturerTtRow = function (timeVal = '', subjectVal = '', tagVal = 'Lecture') {
+        const box = document.getElementById('lecTtBuilderRows');
+        if (!box) return;
+        const row = document.createElement('div');
+        row.className = 'lec-tt-row';
+        row.style.cssText = 'display:grid;grid-template-columns:1.1fr 1.3fr 0.9fr auto;gap:6px;align-items:center;';
+        row.innerHTML = `
+          <input class="glass-input lec-tt-time" value="${String(timeVal).replace(/"/g, '&quot;')}" placeholder="09:00 AM – 09:50 AM">
+          <input class="glass-input lec-tt-sub" value="${String(subjectVal).replace(/"/g, '&quot;')}" placeholder="Subject / Activity">
+          <select class="glass-select lec-tt-tag">
+            <option value="50m Sprint"${tagVal === '50m Sprint' ? ' selected' : ''}>50m Sprint</option>
+            <option value="Lecture"${tagVal === 'Lecture' ? ' selected' : ''}>Lecture</option>
+            <option value="Lab"${tagVal === 'Lab' ? ' selected' : ''}>Lab</option>
+            <option value="Moderate"${tagVal === 'Moderate' ? ' selected' : ''}>Light Review</option>
+            <option value="Recap"${tagVal === 'Recap' ? ' selected' : ''}>15m Recap</option>
+            <option value="Buffer Zone"${tagVal === 'Buffer Zone' ? ' selected' : ''}>Buffer Zone</option>
+          </select>
+          <button type="button" class="btn-glass btn-sm" onclick="this.parentElement.remove()">✕</button>
+        `;
+        box.appendChild(row);
+      };
+
+      window.loadSmartLecturerDay = function () {
+        const box = document.getElementById('lecTtBuilderRows');
+        if (!box) return;
+        box.innerHTML = '';
+        SMART_DAY_TEMPLATE.forEach((b) => addLecturerTtRow(b.time, b.subject, b.tag));
+      };
+
+      if (document.getElementById('lecTtBuilderRows')) {
+        SMART_DAY_TEMPLATE.slice(0, 4).forEach((b) => addLecturerTtRow(b.time, '', b.tag));
+      }
+
       window.postLecturerTimetable = async function postLecturerTimetable() {
         const day = document.getElementById('lecTtDay').value;
-        const time = document.getElementById('lecTtTime').value.trim();
-        const subject = document.getElementById('lecTtSubject').value.trim();
         const faculty = document.getElementById('lecTtFaculty').value.trim() || (state.faculty && state.faculty.fullName) || 'Faculty';
         const room = document.getElementById('lecTtRoom').value.trim();
         const branch = document.getElementById('lecTtBranch').value.trim() || 'All';
-        if (!time || !subject) { showToast('Please enter Time Slot and Subject'); return; }
+        const rows = Array.from(document.querySelectorAll('#lecTtBuilderRows .lec-tt-row'));
+        const toPost = rows.map((el) => {
+          const time = (el.querySelector('.lec-tt-time')?.value || '').trim();
+          const rawSub = (el.querySelector('.lec-tt-sub')?.value || '').trim();
+          const tag = (el.querySelector('.lec-tt-tag')?.value || '').trim();
+          const subject = rawSub ? (tag ? `${rawSub} [${tag}]` : rawSub) : '';
+          return { day, time, subject, faculty, room, branch };
+        }).filter((s) => s.time && s.subject);
 
-        let slot = { id: Date.now(), day, time, subject, faculty, room, branch };
-        try {
-          const res = await apiFetch('/timetable', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ day, time, subject, faculty, room, branch, createdByRole: 'lecturer' })
-          });
-          const data = await res.json();
-          if (data.slot) slot = data.slot;
-          setApiStatus(true);
-        } catch (_) {
-          setApiStatus(false);
-        }
+        if (!toPost.length) { showToast('Fill in at least one period (Time & Subject)'); return; }
+
         if (!Array.isArray(state.timetable)) state.timetable = [];
-        state.timetable.push(slot);
+        for (const item of toPost) {
+          let slot = Object.assign({ id: Date.now() + Math.floor(Math.random() * 1000) }, item);
+          try {
+            const res = await apiFetch('/timetable', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(Object.assign({}, item, { createdByRole: 'lecturer' }))
+            });
+            const data = await res.json();
+            if (data.slot) slot = data.slot;
+            setApiStatus(true);
+          } catch (_) {
+            setApiStatus(false);
+          }
+          state.timetable.push(slot);
+        }
         saveLocalState();
         renderTimetable();
-        document.getElementById('lecTtTime').value = '';
-        document.getElementById('lecTtSubject').value = '';
-        document.getElementById('lecTtRoom').value = '';
-        logActivity(`Posted timetable slot (${day} ${time}): ${subject}`, 'Timetable Updated', `${day}: ${subject}`);
-        showToast(`Timetable slot posted (${day})`);
+        logActivity(`Posted ${toPost.length} timetable block(s) for ${day}`, 'Timetable Updated', `${day}: ${toPost.length} blocks`);
+        showToast(`Published ${toPost.length} timetable block${toPost.length === 1 ? '' : 's'} for ${day}`);
+      };
+
+      window.renderEarlyAlertWatchlist = function () {
+        const list = document.getElementById('earlyAlertList');
+        const badge = document.getElementById('earlyAlertCountBadge');
+        if (!list) return;
+        const att = Array.isArray(state.attendance) ? state.attendance : [];
+        const byUsn = {};
+        att.forEach((r) => {
+          const u = String(r.usn || '').toUpperCase();
+          if (!u) return;
+          if (!byUsn[u]) byUsn[u] = { total: 0, present: 0 };
+          byUsn[u].total++;
+          if (r.status === 'Present' || r.status === 'Excused') byUsn[u].present++;
+        });
+        const flagged = Object.entries(byUsn)
+          .map(([usn, stats]) => ({ usn, pct: Math.round((stats.present / stats.total) * 100), total: stats.total }))
+          .filter((x) => x.pct < 75);
+        if (badge) badge.textContent = `${flagged.length} Flagged`;
+        if (!flagged.length) {
+          list.innerHTML = '<div style="font-size:13px;color:var(--ink-500);">All tracked students are at or above 75% attendance.</div>';
+          return;
+        }
+        list.innerHTML = flagged.map((f) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);">
+            <div><strong>${esc(f.usn)}</strong> • <span style="color:#d97706;font-weight:600;">${f.pct}%</span> (${f.total} classes)</div>
+            <button type="button" class="btn-glass btn-sm" onclick="showToast('Check-in outreach logged for ${esc(f.usn)}')">Send Outreach</button>
+          </div>
+        `).join('');
       };
 
       window.deleteLecturerTimetable = async function deleteLecturerTimetable(id) {
@@ -4132,10 +4418,76 @@
         }
       } catch (_) {}
 
+      // Student No-Due Clearance Manager
+      const NODUE_KEY = 'campus360-nodue-v1';
+      function getNoDueMap() {
+        try { return JSON.parse(localStorage.getItem(NODUE_KEY) || '{}'); } catch (_) { return {}; }
+      }
+      function saveNoDueMap(map) {
+        try { localStorage.setItem(NODUE_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+      window.setStudentNoDue = function (usn, status) {
+        const map = getNoDueMap();
+        const cur = map[usn] || { status: 'Pending', remarks: '' };
+        map[usn] = { status, remarks: cur.remarks || '', updatedAt: new Date().toISOString() };
+        saveNoDueMap(map);
+        renderNoDueTable();
+        showToast(`No-Due for ${usn} set to ${status}`);
+      };
+      window.setStudentNoDueRemark = function (usn, remarks) {
+        const map = getNoDueMap();
+        const cur = map[usn] || { status: 'Pending', remarks: '' };
+        map[usn] = { status: cur.status, remarks: String(remarks || '').trim(), updatedAt: new Date().toISOString() };
+        saveNoDueMap(map);
+      };
+      window.bulkSetNoDue = function (status) {
+        const map = getNoDueMap();
+        (state.students || []).forEach((s) => {
+          const cur = map[s.usn] || { remarks: '' };
+          map[s.usn] = { status, remarks: cur.remarks || '', updatedAt: new Date().toISOString() };
+        });
+        saveNoDueMap(map);
+        renderNoDueTable();
+        showToast(`All students marked No-Due: ${status}`);
+      };
+      window.renderNoDueTable = function () {
+        const tbody = document.getElementById('noDueTableBody');
+        const badge = document.getElementById('noDueSummaryBadge');
+        if (!tbody) return;
+        const students = state.students || [];
+        const map = getNoDueMap();
+        let clearedCount = 0;
+        if (!students.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--ink-500);">No students in roster yet.</td></tr>';
+          if (badge) badge.textContent = 'No-Due: 0 Cleared';
+          return;
+        }
+        tbody.innerHTML = students.map((s) => {
+          const rec = map[s.usn] || { status: 'Pending', remarks: '' };
+          if (rec.status === 'Cleared') clearedCount++;
+          const st = rec.status;
+          return `<tr>
+            <td><strong>${esc(s.usn)}</strong></td>
+            <td>${esc(s.name || 'Student')}</td>
+            <td>
+              <div class="inline-actions" style="gap:6px;">
+                <button type="button" class="${st === 'Cleared' ? 'btn-primary' : 'btn-glass'} btn-sm" onclick="setStudentNoDue('${esc(s.usn)}','Cleared')">Cleared</button>
+                <button type="button" class="${st === 'Pending' ? 'btn-primary' : 'btn-glass'} btn-sm" onclick="setStudentNoDue('${esc(s.usn)}','Pending')">Pending</button>
+                <button type="button" class="${st === 'Hold' ? 'btn-primary' : 'btn-glass'} btn-sm" onclick="setStudentNoDue('${esc(s.usn)}','Hold')">Hold</button>
+              </div>
+            </td>
+            <td><input class="table-input" value="${esc(rec.remarks || '')}" placeholder="e.g. Lab &amp; Library cleared" onchange="setStudentNoDueRemark('${esc(s.usn)}', this.value)"></td>
+          </tr>`;
+        }).join('');
+        if (badge) badge.textContent = `No-Due: ${clearedCount}/${students.length} Cleared`;
+      };
+
       // Render clean initial state
       renderProfile();
       renderAssignedClassOptions();
       renderClassRoster();
+      renderNoDueTable();
+      renderEarlyAlertWatchlist();
       renderNotifications();
       renderActivity();
       renderAttendance();

@@ -1237,7 +1237,7 @@
           <p style="color:var(--ink-500);margin-bottom:14px;">Generate a suggestion with g4f AI (zero-auth), then review or edit the score and feedback before publishing. You can also enter a score manually when AI is unavailable.</p>
           <div class="form-field">
             <label for="adminGradeUsn">Student USN *</label>
-            <input id="adminGradeUsn" class="glass-input" placeholder="e.g. 1RV23CS001">
+            <input id="adminGradeUsn" class="glass-input" placeholder="e.g. 4KM23CS042">
           </div>
           <div class="form-row-2">
             <div class="form-field">
@@ -1321,12 +1321,13 @@
     <section class="tab-panel" id="panel-5">
       <div class="two-col" style="margin-bottom:20px;">
         <div class="glass-panel section-card">
-          <div class="section-title">
-            <h2>Publish Timetable Slot</h2>
-            <span class="mini-badge">Synced to Student &amp; Lecturer</span>
+          <div class="section-title" style="flex-wrap:wrap;gap:8px;">
+            <h2>Easy Day Timetable Builder</h2>
+            <span class="mini-badge">1-Click Full Day • Synced</span>
           </div>
+          <p style="color:var(--ink-500);font-size:13px;margin:0 0 12px;">Pick a day &amp; class once, fill in the periods below, and publish the whole day in one click.</p>
           <form id="adminTimetableForm">
-            <div class="form-row-2">
+            <div class="form-row-3">
               <div class="form-field">
                 <label for="admTtDay">Day *</label>
                 <select id="admTtDay" class="glass-select">
@@ -1339,31 +1340,24 @@
                 </select>
               </div>
               <div class="form-field">
-                <label for="admTtTime">Time Slot *</label>
-                <input id="admTtTime" class="glass-input" placeholder="e.g. 09:00 AM – 10:00 AM" required>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="admTtSubject">Subject *</label>
-                <input id="admTtSubject" class="glass-input" placeholder="e.g. CS501 – DBMS" required>
-              </div>
-              <div class="form-field">
-                <label for="admTtFaculty">Faculty *</label>
-                <input id="admTtFaculty" class="glass-input" placeholder="e.g. Prof. Sharma" required>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-field">
-                <label for="admTtRoom">Room / Lab</label>
-                <input id="admTtRoom" class="glass-input" placeholder="e.g. LH-302">
-              </div>
-              <div class="form-field">
                 <label for="admTtBranch">Branch / Sem</label>
                 <input id="admTtBranch" class="glass-input" placeholder="e.g. CSE Sem 5">
               </div>
+              <div class="form-field">
+                <label for="admTtRoom">Default Room / Lab</label>
+                <input id="admTtRoom" class="glass-input" placeholder="e.g. LH-302">
+              </div>
             </div>
-            <button type="submit" class="btn-primary btn-block">Add Timetable Slot</button>
+
+            <div class="inline-actions" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn-glass btn-sm" onclick="loadStandardDayPeriods()">⚡ Load 6-Period Day</button>
+              <button type="button" class="btn-glass btn-sm" onclick="addTimetableBuilderRow()">+ Add Period</button>
+              <button type="button" class="btn-glass btn-sm" onclick="clearTimetableBuilderRows()">Clear</button>
+            </div>
+
+            <div id="dayTimetableRows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+
+            <button type="submit" class="btn-primary btn-block">Publish Entire Day's Timetable</button>
           </form>
         </div>
 
@@ -2002,19 +1996,100 @@
       document.getElementById('userForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const fullName = document.getElementById('uFullName').value.trim();
-        const username = document.getElementById('uUsername').value.trim();
+        let username = document.getElementById('uUsername').value.trim();
         const email = document.getElementById('uEmail').value.trim().toLowerCase();
         const password = document.getElementById('uPassword').value;
         const role = document.getElementById('uRole').value;
         const department = document.getElementById('uDepartment').value.trim();
-        const studentId = document.getElementById('uStudentId').value.trim();
-        const staffId = document.getElementById('uStaffId').value.trim();
+        const studentId = document.getElementById('uStudentId').value.trim().toUpperCase();
+        let staffId = document.getElementById('uStaffId').value.trim().toUpperCase();
         const semester = document.getElementById('uSemester').value.trim();
-        const section = document.getElementById('uSection').value.trim();
+        const section = document.getElementById('uSection').value.trim().toUpperCase();
 
-        if (!fullName || !username || !email) {
-          showToast('Full name, username, and email are required');
+        if (!fullName || fullName.length < 2) {
+          showToast('Full name must be at least 2 characters');
           return;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Please enter a valid email address');
+          return;
+        }
+
+        // Logical Staff ID for Lecturer accounts (auto-assign if left blank)
+        if (role === 'lecturer') {
+          if (!department) {
+            showToast('Department is required for Lecturer accounts');
+            return;
+          }
+          if (!staffId) {
+            const deptCode = department.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GEN';
+            const nextNum = String(101 + state.users.filter((u) => u.role === 'lecturer').length);
+            staffId = `FAC-${deptCode}-${nextNum}`;
+            document.getElementById('uStaffId').value = staffId;
+          }
+          if (!/^FAC-[A-Z0-9-]{3,14}$/.test(staffId)) {
+            showToast('Invalid Staff ID format. Use e.g. FAC-CSE-101 or FAC-4082');
+            return;
+          }
+          if (!username) {
+            username = staffId;
+            document.getElementById('uUsername').value = username;
+          }
+        }
+
+        // Strict USN validation for Student accounts
+        if (role === 'student') {
+          if (!studentId || !/^4KM\d{2}[A-Z]{2}\d{3}$/.test(studentId)) {
+            showToast('Student USN is required in format 4KM<YEAR><BRANCH><ROLL>, e.g. 4KM23CS042');
+            return;
+          }
+          if (semester && (Number.isNaN(Number(semester)) || Number(semester) < 1 || Number(semester) > 8)) {
+            showToast('Semester must be between 1 and 8');
+            return;
+          }
+          if (!username) {
+            username = studentId;
+            document.getElementById('uUsername').value = username;
+          }
+        }
+
+        if (!username) {
+          showToast('Username is required');
+          return;
+        }
+
+        // Helper to sync credentials to shared local login registry so account can log in immediately
+        function syncLocalAccountRegistry() {
+          try {
+            const list = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+            const key = (studentId || staffId || email).toLowerCase();
+            const rec = {
+              role,
+              usn: role === 'student' ? studentId : '',
+              staffId: role === 'lecturer' ? staffId : '',
+              username,
+              name: fullName,
+              fullName,
+              email,
+              department,
+              branch: department,
+              semester,
+              section,
+              password
+            };
+            const idx = list.findIndex((a) =>
+              String(a.email || '').toLowerCase() === email ||
+              (staffId && String(a.staffId || '').toUpperCase() === staffId) ||
+              (studentId && String(a.usn || '').toUpperCase() === studentId)
+            );
+            if (idx >= 0) {
+              if (!password) rec.password = list[idx].password;
+              list[idx] = Object.assign({}, list[idx], rec);
+            } else {
+              list.unshift(rec);
+            }
+            localStorage.setItem('campus360-local-accounts-v1', JSON.stringify(list));
+          } catch (_) {}
         }
 
         const duplicateUser = state.users.find((u) =>
@@ -2043,6 +2118,8 @@
           showToast('New password must be at least 8 characters');
           return;
         }
+
+        syncLocalAccountRegistry();
 
         if (editingUserId) {
           const existing = state.users.find((u) => String(u.id) === String(editingUserId));
@@ -2352,40 +2429,94 @@
         renderAdminEvents();
       }
 
+      const DEFAULT_DAY_PERIODS = [
+        '09:00 AM – 10:00 AM',
+        '10:00 AM – 11:00 AM',
+        '11:15 AM – 12:15 PM',
+        '12:15 PM – 01:15 PM',
+        '02:00 PM – 03:00 PM',
+        '03:00 PM – 04:00 PM'
+      ];
+
+      window.addTimetableBuilderRow = function (timeVal = '', subjectVal = '', facultyVal = '') {
+        const container = document.getElementById('dayTimetableRows');
+        if (!container) return;
+        const row = document.createElement('div');
+        row.className = 'tt-builder-row';
+        row.style.cssText = 'display:grid;grid-template-columns:1.1fr 1.2fr 1fr auto;gap:8px;align-items:center;';
+        row.innerHTML = `
+          <input class="glass-input tt-b-time" value="${String(timeVal).replace(/"/g, '&quot;')}" placeholder="09:00 AM – 10:00 AM">
+          <input class="glass-input tt-b-subject" value="${String(subjectVal).replace(/"/g, '&quot;')}" placeholder="Subject (e.g. CS501 – DBMS)">
+          <input class="glass-input tt-b-faculty" value="${String(facultyVal).replace(/"/g, '&quot;')}" placeholder="Faculty (e.g. Prof. Sharma)">
+          <button type="button" class="btn-glass btn-sm" title="Remove period" onclick="this.parentElement.remove()">✕</button>
+        `;
+        container.appendChild(row);
+      };
+
+      window.loadStandardDayPeriods = function () {
+        const container = document.getElementById('dayTimetableRows');
+        if (!container) return;
+        container.innerHTML = '';
+        DEFAULT_DAY_PERIODS.forEach((t) => addTimetableBuilderRow(t, '', ''));
+      };
+
+      window.clearTimetableBuilderRows = function () {
+        const container = document.getElementById('dayTimetableRows');
+        if (!container) return;
+        container.innerHTML = '';
+        addTimetableBuilderRow('09:00 AM – 10:00 AM', '', '');
+      };
+
+      // Pre-populate 4 standard periods so Admin can immediately type a day's timetable
+      if (document.getElementById('dayTimetableRows')) {
+        DEFAULT_DAY_PERIODS.slice(0, 4).forEach((t) => addTimetableBuilderRow(t, '', ''));
+      }
+
       document.getElementById('adminTimetableForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const day = document.getElementById('admTtDay').value;
-        const time = document.getElementById('admTtTime').value.trim();
-        const subject = document.getElementById('admTtSubject').value.trim();
-        const faculty = document.getElementById('admTtFaculty').value.trim();
         const room = document.getElementById('admTtRoom').value.trim();
         const branch = document.getElementById('admTtBranch').value.trim() || 'All';
-        if (!time || !subject || !faculty) return;
+        const rowEls = Array.from(document.querySelectorAll('#dayTimetableRows .tt-builder-row'));
+        const slotsToAdd = rowEls.map((el) => ({
+          day,
+          time: (el.querySelector('.tt-b-time')?.value || '').trim(),
+          subject: (el.querySelector('.tt-b-subject')?.value || '').trim(),
+          faculty: (el.querySelector('.tt-b-faculty')?.value || '').trim() || 'Faculty',
+          room,
+          branch,
+          createdByRole: 'admin'
+        })).filter((s) => s.time && s.subject);
+
+        if (!slotsToAdd.length) {
+          showToast('Fill in at least one period (Time & Subject) to publish');
+          return;
+        }
 
         const tok = getAuthToken();
-        try {
-          const res = await fetch(`${API_BASE}/api/timetable`, {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: `Bearer ${tok}` } : {}),
-            body: JSON.stringify({ day, time, subject, faculty, room, branch, createdByRole: 'admin' })
-          });
-          const data = await res.json();
-          if (res.ok && data.slot) {
-            state.timetable.push(data.slot);
-            saveState();
-            renderAdminTimetable();
-            document.getElementById('admTtTime').value = '';
-            document.getElementById('admTtSubject').value = '';
-            document.getElementById('admTtFaculty').value = '';
-            document.getElementById('admTtRoom').value = '';
-            logAdminAction(`Added timetable slot (${day} ${time}): ${subject}`, 'Timetable Updated');
-            showToast(`Timetable slot added (${day}: ${subject})`);
-            return;
+        let addedCount = 0;
+        for (const slot of slotsToAdd) {
+          let savedSlot = null;
+          try {
+            const res = await fetch(`${API_BASE}/api/timetable`, {
+              method: 'POST',
+              headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: `Bearer ${tok}` } : {}),
+              body: JSON.stringify(slot)
+            });
+            const data = await res.json();
+            if (res.ok && data.slot) savedSlot = data.slot;
+          } catch (_) {}
+          if (!savedSlot) {
+            savedSlot = Object.assign({ id: Date.now() + Math.floor(Math.random() * 1000) }, slot);
           }
-          showToast(data.message || 'Could not add timetable slot');
-        } catch (_) {
-          showToast('Server offline — could not publish timetable');
+          state.timetable.push(savedSlot);
+          addedCount++;
         }
+
+        saveState();
+        renderAdminTimetable();
+        logAdminAction(`Published ${addedCount} timetable period(s) for ${day} (${branch})`, 'Timetable Updated');
+        showToast(`Published ${addedCount} period${addedCount === 1 ? '' : 's'} for ${day}!`);
       });
 
       window.deleteAdminTimetableSlot = async function (id) {

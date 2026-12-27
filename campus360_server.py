@@ -26,7 +26,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ROOT_DIR = Path(__file__).resolve().parent
-DB_PATH = ROOT_DIR / "campus360.db"
+FRONTEND_DIR = ROOT_DIR / "frontend"
+DATABASE_DIR = ROOT_DIR / "database"
+DATABASE_DIR.mkdir(exist_ok=True)
+DB_PATH = DATABASE_DIR / "campus360.db"
 UPLOADS_DIR = ROOT_DIR / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
 
@@ -743,12 +746,18 @@ class Campus360Handler(BaseHTTPRequestHandler):
                 )
             return
 
-        # Serve static files (HTML, JS, and uploaded files)
+        # Serve static files (HTML, JS from frontend/, and uploaded files from uploads/)
         rel = path.lstrip("/") or "campus360-login.html"
-        target = (ROOT_DIR / rel).resolve()
-        if not str(target).startswith(str(ROOT_DIR)) or not target.is_file():
-            self.send_error(404, "File not found")
-            return
+        if rel.startswith("uploads/"):
+            target = (UPLOADS_DIR / rel[len("uploads/"):]).resolve()
+            if not str(target).startswith(str(UPLOADS_DIR.resolve())) or not target.is_file():
+                self.send_error(404, "File not found")
+                return
+        else:
+            target = (FRONTEND_DIR / rel).resolve()
+            if not str(target).startswith(str(FRONTEND_DIR.resolve())) or not target.is_file():
+                self.send_error(404, "File not found")
+                return
 
         ctype, _ = mimetypes.guess_type(str(target))
         data = target.read_bytes()

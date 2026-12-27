@@ -13,8 +13,6 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
-from urllib.request import Request as URLRequest, urlopen
-from urllib.error import HTTPError, URLError
 
 try:
     from g4f.client import Client as G4FClient
@@ -26,11 +24,10 @@ except Exception:
     G4F_INSTALLED = False
 
 
-HOST = os.environ.get("HOST", "0.0.0.0")
-PORT = int(os.environ.get("PORT", os.environ.get("CAMPUS360_GRADING_PORT", "3001")))
-_DEFAULT_DB_PATH = "/var/data/campus360-grading.sqlite3" if os.environ.get("RENDER") else str(Path(__file__).with_name("campus360-grading.sqlite3"))
-DB_PATH = Path(os.environ.get("CAMPUS360_GRADING_DB", _DEFAULT_DB_PATH))
-CAMPUS_DB_PATH = Path(os.environ.get("CAMPUS360_MAIN_DB", Path(__file__).with_name("campus360.db")))
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("CAMPUS360_GRADING_PORT", "3001"))
+DB_PATH = Path(os.environ.get("CAMPUS360_GRADING_DB", Path(__file__).parent / "database" / "campus360-grading.sqlite3"))
+CAMPUS_DB_PATH = Path(os.environ.get("CAMPUS360_MAIN_DB", Path(__file__).parent / "database" / "campus360.db"))
 G4F_WORKING_FILE = Path(
     os.environ.get("CAMPUS360_G4F_WORKING", Path(__file__).parent / "g4f_working" / "working_results.txt")
 )
@@ -356,7 +353,7 @@ def build_bulk_results_prompt(document_text, defaults):
         "Extract EVERY student's test/exam result from the uploaded class result sheet below. "
         "Map each row to the student it belongs to using their USN / Student ID. "
         "Return ONLY a raw JSON object with no markdown fences and no commentary, matching this exact schema:\n"
-        '{"results": [{"usn": "4KV23CS001", "studentName": "Student Name", "subject": "BCS304", '
+        '{"results": [{"usn": "4KM23CS042", "studentName": "Student Name", "subject": "BCS304", '
         '"subjectName": "Data Structures", "assessment": "IA1", "score": 25, "maxScore": 30, '
         '"feedback": "Short constructive remark"}]}\n'
         "Rules:\n"
@@ -534,51 +531,8 @@ class GradingHandler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         if not origin:
             return True
-        allowed = {
-            item.strip().rstrip("/")
-            for item in os.environ.get(
-                "CAMPUS360_ALLOWED_ORIGINS",
-                "https://devsum1614-source.github.io,http://localhost:5000,http://127.0.0.1:5000",
-            ).split(",")
-            if item.strip()
-        }
-        return origin.rstrip("/") in allowed
-
-    def _require_role(self):
-        authorization = (self.headers.get("Authorization") or "").strip()
-        scheme, separator, token = authorization.partition(" ")
-        token = token.strip() if separator and scheme.lower() == "bearer" else ""
-        supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
-        anon_key = os.environ.get("SUPABASE_ANON_KEY", "")
-        if not token or not supabase_url or not anon_key:
-            raise RequestError(401, "Sign in again. A valid Campus360 session is required.")
-        try:
-            user_req = URLRequest(
-                f"{supabase_url}/auth/v1/user",
-                headers={"apikey": anon_key, "Authorization": f"Bearer {token}"},
-            )
-            with urlopen(user_req, timeout=10) as response:
-                user = json.loads(response.read().decode("utf-8"))
-            user_id = user.get("id") if isinstance(user, dict) else None
-            if not user_id:
-                raise RequestError(401, "Your Campus360 session is invalid. Please sign in again.")
-            profile_req = URLRequest(
-                f"{supabase_url}/rest/v1/profiles?id=eq.{user_id}&select=role,is_active",
-                headers={"apikey": anon_key, "Authorization": f"Bearer {token}"},
-            )
-            with urlopen(profile_req, timeout=10) as response:
-                profiles = json.loads(response.read().decode("utf-8"))
-            profile = profiles[0] if isinstance(profiles, list) and profiles else None
-            if not profile or profile.get("is_active") is not True:
-                raise RequestError(403, "This Campus360 account is inactive or has no profile.")
-            role = profile.get("role")
-            if role not in ALLOWED_ROLES:
-                raise RequestError(403, "Only Admin and Lecturer accounts can use AI grading.")
-            return role
-        except RequestError:
-            raise
-        except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
-            raise RequestError(401, "Could not verify your Campus360 session. Please sign in again.") from exc
+        parsed = urlparse(origin)
+        return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
 
     def _headers(self, content_type="application/json; charset=utf-8"):
         self.send_header("Content-Type", content_type)
@@ -587,7 +541,7 @@ class GradingHandler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
 
@@ -616,7 +570,7 @@ class GradingHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         if not self._origin_allowed():
-            self._json(403, {"error": "This website origin is not allowed."})
+            self._json(403, {"error": "Only local CAMPUS360 portal origins may use the grading API."})
             return
         self.send_response(204)
         self._headers()
@@ -636,14 +590,6 @@ class GradingHandler(BaseHTTPRequestHandler):
                 "providers": [f"{p}|{m}" for p, m in pairs[:8]],
                 "database": str(DB_PATH.name),
             })
-            return
-        if not self._origin_allowed():
-            self._json(403, {"error": "This website origin is not allowed."})
-            return
-        try:
-            self._require_role()
-        except RequestError as exc:
-            self._json(exc.status, {"error": str(exc)})
             return
         if parsed.path == "/api/marks":
             query = parse_qs(parsed.query)
@@ -685,13 +631,10 @@ class GradingHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._origin_allowed():
-            self._json(403, {"error": "This website origin is not allowed."})
+            self._json(403, {"error": "Only local CAMPUS360 portal origins may use the grading API."})
             return
         try:
-            authenticated_role = self._require_role()
             payload = self._body()
-            if payload.get("role") and payload.get("role") != authenticated_role:
-                raise RequestError(403, "Your signed-in account does not have permission for this action.")
             if self.path == "/api/grade/suggest":
                 common = _validate_common(payload)
                 response_text = _required_text(payload, "response", "Student response", 25_000)
@@ -865,12 +808,7 @@ class GradingHandler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         if not self._origin_allowed():
-            self._json(403, {"error": "This website origin is not allowed."})
-            return
-        try:
-            self._require_role()
-        except RequestError as exc:
-            self._json(exc.status, {"error": str(exc)})
+            self._json(403, {"error": "Only local CAMPUS360 portal origins may use the grading API."})
             return
         match = re.fullmatch(r"/api/marks/(\d+)", urlparse(self.path).path)
         if not match:
@@ -891,7 +829,7 @@ def main():
     init_db()
     pairs = load_g4f_working_pairs()
     server = ThreadingHTTPServer((HOST, PORT), GradingHandler)
-    print(f"CAMPUS360 AI grading API listening on {HOST}:{PORT}")
+    print(f"CAMPUS360 AI grading API listening on http://{HOST}:{PORT}")
     print(f"SQLite database: {DB_PATH}")
     print(f"AI Engine: g4f-working ({len(pairs)} verified providers loaded; primary={pairs[0][0]}/{pairs[0][1]})")
     try:

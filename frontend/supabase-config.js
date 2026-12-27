@@ -37,13 +37,20 @@
     if (resolvedEmail && !resolvedEmail.includes('@')) {
       const upper = resolvedEmail.toUpperCase();
       try {
-        const { data: match } = await sb
-          .from('profiles')
-          .select('email')
-          .or(`student_id.ilike.${upper},username.ilike.${upper},staff_id.ilike.${upper}`)
-          .limit(1)
-          .maybeSingle();
-        if (match && match.email) resolvedEmail = match.email;
+        // 1. Try SECURITY DEFINER RPC (works even when anon cannot read profiles table)
+        const { data: rpcEmail } = await sb.rpc('resolve_login_email', { identifier: upper });
+        if (rpcEmail) {
+          resolvedEmail = rpcEmail;
+        } else {
+          // 2. Fallback direct query
+          const { data: match } = await sb
+            .from('profiles')
+            .select('email')
+            .or(`student_id.ilike.${upper},username.ilike.${upper},staff_id.ilike.${upper}`)
+            .limit(1)
+            .maybeSingle();
+          if (match && match.email) resolvedEmail = match.email;
+        }
       } catch (_) {}
     }
 

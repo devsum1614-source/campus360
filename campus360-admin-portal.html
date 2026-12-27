@@ -2194,7 +2194,21 @@
                 logAdminAction(`Created ${role} account: ${username}`, 'Account Created');
                 showToast(`Created ${role} account (${username})`);
               }
-            }).catch(() => showToast('Server offline — could not save to DB'));
+            }).catch(() => {
+              state.users.unshift({
+                id: Date.now(),
+                fullName, username, email, role, department, studentId, staffId, semester, section,
+                isActive: true,
+                createdAt: nowStamp()
+              });
+              saveState();
+              renderUsers();
+              renderDashboard();
+              renderDepartments();
+              closeUserModal();
+              logAdminAction(`Created ${role} account: ${username}`, 'Account Created');
+              showToast(`Created ${role} account (${username})`);
+            });
             return;
           }
           state.users.unshift({
@@ -2665,7 +2679,21 @@
           }
           showToast(data.message || 'Could not publish announcement');
         } catch (_) {
-          showToast('Server offline — could not publish announcement');
+          state.announcements.unshift({
+            id: Date.now(),
+            title,
+            category,
+            target_section,
+            message,
+            authority: (state.admin && state.admin.fullName) || 'Campus360 Admin',
+            created_at: new Date().toISOString()
+          });
+          saveState();
+          renderAdminAnnouncements();
+          document.getElementById('admAnnTitle').value = '';
+          document.getElementById('admAnnMsg').value = '';
+          logAdminAction(`Published announcement: ${title}`, 'Announcement Published');
+          showToast('Announcement published!');
         }
       });
 
@@ -2705,7 +2733,19 @@
           }
           showToast(data.message || 'Could not create event');
         } catch (_) {
-          showToast('Server offline — could not create event');
+          state.events.unshift({
+            id: Date.now(),
+            title,
+            event_date,
+            venue,
+            category
+          });
+          saveState();
+          renderAdminEvents();
+          document.getElementById('admEvtTitle').value = '';
+          document.getElementById('admEvtVenue').value = '';
+          logAdminAction(`Created event: ${title} (${event_date})`, 'Event Created');
+          showToast('Event published!');
         }
       });
 

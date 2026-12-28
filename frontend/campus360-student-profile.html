@@ -3122,7 +3122,7 @@
                   const label = sub
                     ? `${sub} — ${l.full_name}${l.department ? ` (${l.department})` : ''}`
                     : `${l.full_name}${l.department ? ` (${l.department})` : ''}`;
-                  opts.push(`<option value="${esc(label)}">${esc(label)}</option>`);
+                  opts.push(`<option value="${escHtml(label)}">${escHtml(label)}</option>`);
                 });
                 opts.push('<option value="General">General / Faculty Mentor</option>');
                 sel.innerHTML = opts.join('');

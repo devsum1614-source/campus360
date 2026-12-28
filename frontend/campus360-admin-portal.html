@@ -1340,13 +1340,40 @@
                 </select>
               </div>
               <div class="form-field">
-                <label for="admTtBranch">Branch / Sem</label>
-                <input id="admTtBranch" class="glass-input" placeholder="e.g. CSE Sem 5">
+                <label for="admTtBranch">Department</label>
+                <select id="admTtBranch" class="glass-select">
+                  <option value="All">All Departments</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="EC">EC</option>
+                  <option value="AIML">AIML</option>
+                  <option value="CSDS">CSDS</option>
+                  <option value="Aeronautics">Aeronautics</option>
+                </select>
               </div>
               <div class="form-field">
-                <label for="admTtRoom">Default Room / Lab</label>
-                <input id="admTtRoom" class="glass-input" placeholder="e.g. LH-302">
+                <label for="admTtClass">Class (Sem &amp; Sec)</label>
+                <select id="admTtClass" class="glass-select">
+                  <option value="">All Classes</option>
+                  <option value="Sem 1 - A">Sem 1 - A</option>
+                  <option value="Sem 1 - B">Sem 1 - B</option>
+                  <option value="Sem 2 - A">Sem 2 - A</option>
+                  <option value="Sem 2 - B">Sem 2 - B</option>
+                  <option value="Sem 3 - A">Sem 3 - A</option>
+                  <option value="Sem 3 - B">Sem 3 - B</option>
+                  <option value="Sem 4 - A">Sem 4 - A</option>
+                  <option value="Sem 4 - B">Sem 4 - B</option>
+                  <option value="Sem 5 - A">Sem 5 - A</option>
+                  <option value="Sem 5 - B">Sem 5 - B</option>
+                  <option value="Sem 6 - A">Sem 6 - A</option>
+                  <option value="Sem 6 - B">Sem 6 - B</option>
+                  <option value="Sem 7 - A">Sem 7 - A</option>
+                  <option value="Sem 8 - A">Sem 8 - A</option>
+                </select>
               </div>
+            </div>
+            <div class="form-field">
+              <label for="admTtRoom">Default Room / Lab</label>
+              <input id="admTtRoom" class="glass-input" placeholder="e.g. LH-302">
             </div>
 
             <div class="inline-actions" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
@@ -2613,7 +2640,9 @@
         e.preventDefault();
         const day = document.getElementById('admTtDay').value;
         const room = document.getElementById('admTtRoom').value.trim();
-        const branch = document.getElementById('admTtBranch').value.trim() || 'All';
+        const ttDept = document.getElementById('admTtBranch').value.trim() || 'All';
+        const ttClass = (document.getElementById('admTtClass')?.value || '').trim();
+        const branch = ttClass ? `${ttDept} • ${ttClass}` : ttDept;
         const rowEls = Array.from(document.querySelectorAll('#dayTimetableRows .tt-builder-row'));
         const slotsToAdd = rowEls.map((el) => ({
           day,

@@ -2511,12 +2511,35 @@
           return;
         }
         wrap.innerHTML = list.map((s) => `
-          <div class="list-row">
-            <div class="list-row-main">
-              <h3><span class="mini-badge">${esc(s.day)}</span> ${esc(s.subject)}</h3>
-              <p>${esc(s.time)} &bull; ${esc(s.faculty)}${s.room ? ` &bull; ${esc(s.room)}` : ''}${s.branch && s.branch !== 'All' ? ` &bull; ${esc(s.branch)}` : ''}</p>
+          <div class="list-row" style="flex-direction:column;align-items:stretch;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div class="list-row-main">
+                <h3><span class="mini-badge">${esc(s.day)}</span> ${esc(s.subject)}</h3>
+                <p>${esc(s.time)} • ${esc(s.faculty)}${s.room ? ` • ${esc(s.room)}` : ''}${s.branch && s.branch !== 'All' ? ` • ${esc(s.branch)}` : ''}</p>
+              </div>
+              <div class="inline-actions" style="gap:6px;">
+                <button type="button" class="btn-glass btn-sm" onclick="toggleEditAdminTimetable(${Number(s.id)})">Edit</button>
+                <button type="button" class="btn-danger-soft" onclick="deleteAdminTimetableSlot(${Number(s.id)})">Delete</button>
+              </div>
             </div>
-            <button type="button" class="btn-danger-soft" onclick="deleteAdminTimetableSlot(${Number(s.id)})">Delete</button>
+            <div id="edit-tt-${Number(s.id)}" style="display:none;padding:12px;border-radius:12px;background:rgba(14,165,233,0.06);border:1px solid rgba(14,165,233,0.2);">
+              <div class="form-row-3" style="margin-bottom:8px;">
+                <select id="edit-tt-day-${Number(s.id)}" class="glass-select">
+                  ${['Mon','Tue','Wed','Thu','Fri','Sat'].map((d) => `<option value="${d}"${s.day === d ? ' selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <input id="edit-tt-time-${Number(s.id)}" class="glass-input" value="${esc(s.time)}" placeholder="Time">
+                <input id="edit-tt-room-${Number(s.id)}" class="glass-input" value="${esc(s.room || '')}" placeholder="Room / Lab">
+              </div>
+              <div class="form-row-3" style="margin-bottom:10px;">
+                <input id="edit-tt-sub-${Number(s.id)}" class="glass-input" value="${esc(s.subject)}" placeholder="Subject">
+                <input id="edit-tt-fac-${Number(s.id)}" class="glass-input" value="${esc(s.faculty || '')}" placeholder="Faculty">
+                <input id="edit-tt-branch-${Number(s.id)}" class="glass-input" value="${esc(s.branch || 'All')}" placeholder="Dept • Class">
+              </div>
+              <div class="inline-actions" style="gap:8px;">
+                <button type="button" class="btn-primary btn-sm" onclick="saveEditAdminTimetable(${Number(s.id)})">Save Changes</button>
+                <button type="button" class="btn-glass btn-sm" onclick="toggleEditAdminTimetable(${Number(s.id)})">Cancel</button>
+              </div>
+            </div>
           </div>
         `).join('');
       }
@@ -2690,7 +2713,39 @@
         showToast(`Published ${addedCount} period${addedCount === 1 ? '' : 's'} for ${day}!`);
       });
 
+      window.toggleEditAdminTimetable = function (id) {
+        const el = document.getElementById('edit-tt-' + Number(id));
+        if (!el) return;
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      };
+
+      window.saveEditAdminTimetable = async function (id) {
+        const updated = {
+          day: document.getElementById('edit-tt-day-' + id)?.value || 'Mon',
+          time: (document.getElementById('edit-tt-time-' + id)?.value || '').trim(),
+          subject: (document.getElementById('edit-tt-sub-' + id)?.value || '').trim(),
+          faculty: (document.getElementById('edit-tt-fac-' + id)?.value || '').trim() || 'Faculty',
+          room: (document.getElementById('edit-tt-room-' + id)?.value || '').trim(),
+          branch: (document.getElementById('edit-tt-branch-' + id)?.value || '').trim() || 'All'
+        };
+        if (!updated.time || !updated.subject) {
+          showToast('Time and Subject are required');
+          return;
+        }
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.updateTimetableSlot) {
+          try { await window.Campus360Supabase.updateTimetableSlot(Number(id), updated); } catch (_) {}
+        }
+        const slot = (state.timetable || []).find((s) => Number(s.id) === Number(id));
+        if (slot) Object.assign(slot, updated);
+        saveState();
+        renderAdminTimetable();
+        showToast('Timetable slot updated live!');
+      };
+
       window.deleteAdminTimetableSlot = async function (id) {
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.deleteTimetableSlot) {
+          try { await window.Campus360Supabase.deleteTimetableSlot(Number(id)); } catch (_) {}
+        }
         try { await fetch(`${API_BASE}/api/timetable/${Number(id)}`, { method: 'DELETE' }); } catch (_) {}
         state.timetable = (state.timetable || []).filter((s) => Number(s.id) !== Number(id));
         saveState();

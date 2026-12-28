@@ -362,6 +362,20 @@
     if (!sb) return null;
     await sb.from('timetable').delete().eq('id', id);
   }
+  async function updateTimetableSlot(id, item) {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb.from('timetable').update({
+      day: item.day,
+      time: item.time,
+      subject: item.subject,
+      faculty: item.faculty || 'Faculty',
+      room: item.room || '',
+      branch: item.branch || 'All'
+    }).eq('id', id).select().single();
+    if (error) throw error;
+    return data;
+  }
 
   // Lecturers Directory (for Student Ask-a-Question subject/lecturer picker)
   async function listLecturers() {
@@ -444,6 +458,7 @@
     deleteEvent,
     listTimetable,
     publishTimetableSlot,
+    updateTimetableSlot,
     deleteTimetableSlot,
     listLecturers,
     listQueries,

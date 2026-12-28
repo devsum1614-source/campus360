@@ -347,6 +347,66 @@
     await sb.from('timetable').delete().eq('id', id);
   }
 
+  // Lecturers Directory (for Student Ask-a-Question subject/lecturer picker)
+  async function listLecturers() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb
+      .from('profiles')
+      .select('id, full_name, staff_id, department, section, email')
+      .eq('role', 'lecturer')
+      .eq('is_active', true)
+      .order('full_name', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+
+  // Class Queries (Student -> Lecturer & Lecturer Reply -> Student)
+  async function listQueries() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb
+      .from('queries')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+  async function submitQuery(item) {
+    const sb = getClient();
+    if (!sb) return null;
+    const user = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb
+      .from('queries')
+      .insert({
+        student_id: user ? user.id : null,
+        usn: item.usn || '',
+        subject: item.subject || 'General',
+        question: item.question
+      })
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+  async function replyQuery(id, replyText) {
+    const sb = getClient();
+    if (!sb) return null;
+    const user = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb
+      .from('queries')
+      .update({
+        reply: replyText,
+        replied_by: user ? user.id : null,
+        replied_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,
@@ -368,6 +428,10 @@
     deleteEvent,
     listTimetable,
     publishTimetableSlot,
-    deleteTimetableSlot
+    deleteTimetableSlot,
+    listLecturers,
+    listQueries,
+    submitQuery,
+    replyQuery
   };
 })(window);

@@ -1546,8 +1546,11 @@
           </div>
           <form id="queryForm">
             <div class="form-field">
-              <label for="querySubject">Subject / Class Code</label>
-              <input id="querySubject" class="glass-input" list="querySubjectSuggestions" placeholder="e.g. CS501 (DBMS) or General" required>
+              <label for="querySubject">Select Subject &amp; Lecturer *</label>
+              <select id="querySubject" class="glass-select" required>
+                <option value="">Choose a subject / lecturer...</option>
+                <option value="General">General / Faculty Mentor</option>
+              </select>
               <datalist id="querySubjectSuggestions">
                 <option value="CS501">CS501 – DBMS</option>
                 <option value="CS502">CS502 – Operating Systems</option>
@@ -2725,10 +2728,11 @@
         e.preventDefault();
         const subject = document.getElementById('querySubject').value.trim();
         const question = document.getElementById('queryQuestion').value.trim();
-        if (!subject || !question) return;
+        if (!subject) { showToast('Please select a Subject / Lecturer'); return; }
+        if (question.length < 5) { showToast('Please enter a question (at least 5 characters)'); return; }
 
         const usn = (state.profile && state.profile.usn ? state.profile.usn : 'STUDENT').trim().toUpperCase();
-        const newQuery = {
+        let newQuery = {
           id: Date.now(),
           usn,
           subject,
@@ -2737,13 +2741,33 @@
           createdAt: nowStamp()
         };
 
-        try {
-          await fetch(`${LECTURER_API_BASE}/queries`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usn, subject, question })
-          });
-        } catch (_) {}
+        let savedCloud = false;
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.submitQuery) {
+          try {
+            const sbQ = await window.Campus360Supabase.submitQuery({ usn, subject, question });
+            if (sbQ) {
+              newQuery = {
+                id: sbQ.id,
+                usn: sbQ.usn || usn,
+                subject: sbQ.subject || subject,
+                question: sbQ.question || question,
+                reply: sbQ.reply || '',
+                createdAt: sbQ.created_at || nowStamp()
+              };
+              savedCloud = true;
+            }
+          } catch (_) {}
+        }
+
+        if (!savedCloud) {
+          try {
+            await fetch(`${LECTURER_API_BASE}/queries`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ usn, subject, question })
+            });
+          } catch (_) {}
+        }
 
         if (!Array.isArray(state.queries)) state.queries = [];
         state.queries.unshift(newQuery);
@@ -3081,13 +3105,40 @@
 
         if (isSupabaseMode()) {
           try {
-            const [sbProfile, sbMaterials, sbAnnouncements, sbEvents, sbTimetable] = await Promise.all([
+            const [sbProfile, sbMaterials, sbAnnouncements, sbEvents, sbTimetable, sbLecturers, sbQueries] = await Promise.all([
               window.Campus360Supabase.getSessionProfile(),
               window.Campus360Supabase.listMaterials().catch(() => null),
               window.Campus360Supabase.listAnnouncements ? window.Campus360Supabase.listAnnouncements().catch(() => null) : Promise.resolve(null),
               window.Campus360Supabase.listEvents ? window.Campus360Supabase.listEvents().catch(() => null) : Promise.resolve(null),
-              window.Campus360Supabase.listTimetable ? window.Campus360Supabase.listTimetable().catch(() => null) : Promise.resolve(null)
+              window.Campus360Supabase.listTimetable ? window.Campus360Supabase.listTimetable().catch(() => null) : Promise.resolve(null),
+              window.Campus360Supabase.listLecturers ? window.Campus360Supabase.listLecturers().catch(() => null) : Promise.resolve(null),
+              window.Campus360Supabase.listQueries ? window.Campus360Supabase.listQueries().catch(() => null) : Promise.resolve(null)
             ]);
+            if (Array.isArray(sbLecturers)) {
+              const sel = document.getElementById('querySubject');
+              if (sel && sel.tagName === 'SELECT') {
+                const opts = ['<option value="">Choose a subject / lecturer...</option>'];
+                sbLecturers.forEach((l) => {
+                  const sub = (l.section || '').trim();
+                  const label = sub
+                    ? `${sub} — ${l.full_name}${l.department ? ` (${l.department})` : ''}`
+                    : `${l.full_name}${l.department ? ` (${l.department})` : ''}`;
+                  opts.push(`<option value="${esc(label)}">${esc(label)}</option>`);
+                });
+                opts.push('<option value="General">General / Faculty Mentor</option>');
+                sel.innerHTML = opts.join('');
+              }
+            }
+            if (Array.isArray(sbQueries)) {
+              state.queries = sbQueries.map((q) => ({
+                id: q.id,
+                usn: q.usn || '',
+                subject: q.subject || 'General',
+                question: q.question || '',
+                reply: q.reply || '',
+                createdAt: q.created_at || ''
+              }));
+            }
             if (sbProfile) {
               state.email = sbProfile.email || state.email;
               state.profile.fullName = sbProfile.full_name || state.profile.fullName;

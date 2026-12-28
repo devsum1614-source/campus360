@@ -4188,6 +4188,25 @@
       }
 
       window.loadQueries = async function loadQueries() {
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.listQueries) {
+          try {
+            const sbQs = await window.Campus360Supabase.listQueries();
+            if (Array.isArray(sbQs)) {
+              state.queries = sbQs.map((q) => ({
+                id: q.id,
+                usn: q.usn || 'STUDENT',
+                subject: q.subject || 'General',
+                question: q.question || '',
+                reply: q.reply || '',
+                createdAt: q.created_at || ''
+              }));
+              saveLocalState();
+              setApiStatus(true);
+              renderQueries();
+              return;
+            }
+          } catch (_) {}
+        }
         try {
           const res = await apiFetch('/queries');
           const qs = await res.json();
@@ -4209,15 +4228,26 @@
         const reply = input ? input.value.trim() : '';
         if (!reply) { showToast('Please enter a reply first'); return; }
 
-        try {
-          await apiFetch(`/queries/${id}/reply`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ reply })
-          });
-          setApiStatus(true);
-        } catch (_) {
-          setApiStatus(false);
+        let repliedCloud = false;
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.replyQuery) {
+          try {
+            await window.Campus360Supabase.replyQuery(id, reply);
+            repliedCloud = true;
+            setApiStatus(true);
+          } catch (_) {}
+        }
+
+        if (!repliedCloud) {
+          try {
+            await apiFetch(`/queries/${id}/reply`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ reply })
+            });
+            setApiStatus(true);
+          } catch (_) {
+            setApiStatus(false);
+          }
         }
 
         const q = state.queries.find((x) => Number(x.id) === Number(id));

@@ -1528,6 +1528,10 @@
             <input id="uStaffId" class="glass-input" placeholder="Auto-generated from name &amp; dept">
           </div>
         </div>
+        <div class="form-field" id="lecturerSubjectFieldWrap" style="display:none;">
+          <label for="uLecturerSubject">Subject Code &amp; Name (for Student Queries)</label>
+          <input id="uLecturerSubject" class="glass-input" placeholder="e.g. BCS304 – Data Structures">
+        </div>
         <div class="form-row-2" id="studentAcademicRow">
           <div class="form-field">
             <label for="uSemester">Semester</label>
@@ -2007,7 +2011,8 @@
         const studentId = document.getElementById('uStudentId').value.trim().toUpperCase();
         let staffId = document.getElementById('uStaffId').value.trim().toUpperCase();
         const semester = document.getElementById('uSemester').value.trim();
-        const section = document.getElementById('uSection').value.trim().toUpperCase();
+        const lecSub = (document.getElementById('uLecturerSubject')?.value || '').trim();
+        const section = role === 'lecturer' ? lecSub : document.getElementById('uSection').value.trim().toUpperCase();
 
         if (!fullName || !/^[A-Za-z][A-Za-z.\s]{2,59}$/.test(fullName) || fullName.replace(/[^A-Za-z]/g, '').length < 3) {
           showToast('Enter a valid Full Name (letters only, at least 3 characters)');
@@ -2269,9 +2274,11 @@
         const isLec = role === 'lecturer';
         const stuIdWrap = document.getElementById('studentIdFieldWrap');
         const stfIdWrap = document.getElementById('staffIdFieldWrap');
+        const lecSubWrap = document.getElementById('lecturerSubjectFieldWrap');
         const stuAcadRow = document.getElementById('studentAcademicRow');
         if (stuIdWrap) stuIdWrap.style.display = isLec ? 'none' : '';
         if (stfIdWrap) stfIdWrap.style.display = isLec ? '' : 'none';
+        if (lecSubWrap) lecSubWrap.style.display = isLec ? '' : 'none';
         if (stuAcadRow) stuAcadRow.style.display = isLec ? 'none' : '';
         if (isLec) autoGenerateStaffId();
       };

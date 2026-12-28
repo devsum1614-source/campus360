@@ -1394,7 +1394,7 @@
               <div class="form-field">
                 <label for="admAnnSection">Target Audience</label>
                 <select id="admAnnSection" class="glass-select">
-                  <option value="All">All (All Departments)</option>
+                  <option value="All">All Departments</option>
                   <option value="Computer Science">Computer Science</option>
                   <option value="EC">EC</option>
                   <option value="AIML">AIML</option>
@@ -2371,7 +2371,7 @@
         const admAnnSel = document.getElementById('admAnnSection');
         if (admAnnSel && admAnnSel.tagName === 'SELECT') {
           const prevAnn = admAnnSel.value || 'All';
-          admAnnSel.innerHTML = '<option value="All">All (All Departments)</option>' +
+          admAnnSel.innerHTML = '<option value="All">All Departments</option>' +
             allDeptNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
           admAnnSel.value = prevAnn;
         }

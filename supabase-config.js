@@ -9,7 +9,18 @@
   const SUPABASE_URL = 'https://gdecgfdgyimtkxwciart.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_Q-mHtkG4AmgsGDEwyIbrdg_7iEHjKdN';
 
-  let _client = null;
+  const _clients = {};
+
+  function detectPortalRole(explicitRole) {
+    if (explicitRole) return String(explicitRole).toLowerCase();
+    const bodyRole = document.body && document.body.dataset && document.body.dataset.portalRole;
+    if (bodyRole) return String(bodyRole).toLowerCase();
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (p.includes('/admin') || p.includes('admin-portal')) return 'admin';
+    if (p.includes('lecturer-portal')) return 'lecturer';
+    if (p.includes('student-profile')) return 'student';
+    return 'default';
+  }
 
   function isConfigured() {
     return (
@@ -20,16 +31,19 @@
     );
   }
 
-  function getClient() {
+  function getClient(explicitRole) {
     if (!isConfigured()) return null;
-    if (!_client) {
-      _client = global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const roleKey = detectPortalRole(explicitRole);
+    if (!_clients[roleKey]) {
+      _clients[roleKey] = global.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { storageKey: `campus360-sb-${roleKey}` }
+      });
     }
-    return _client;
+    return _clients[roleKey];
   }
 
   async function signIn(email, password, expectedRole) {
-    const sb = getClient();
+    const sb = getClient(expectedRole);
     if (!sb) return { ok: false, unconfigured: true, message: 'Supabase not configured yet.' };
 
     let resolvedEmail = String(email || '').trim();

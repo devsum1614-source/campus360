@@ -2699,7 +2699,10 @@
               showToast('Announcement published live to everyone!');
               return;
             }
-          } catch (_) {}
+          } catch (sbErr) {
+            showToast(`Cloud publish failed (${sbErr.message || 'session expired'}). If you logged in as Student in another tab, sign in as Admin again or use Incognito for Student.`);
+            return;
+          }
         }
 
         const tok = getAuthToken();

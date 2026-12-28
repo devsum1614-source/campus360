@@ -3184,21 +3184,30 @@
               state.events = sbEvents.map((ev) => ({
                 id: ev.id,
                 title: ev.title,
-                event_date: ev.event_date,
-                venue: ev.venue || '',
-                category: ev.category || 'Campus Event'
+                date: ev.event_date || ev.date || '',
+                event_date: ev.event_date || ev.date || '',
+                venue: ev.venue || 'Campus',
+                category: ev.category || 'Campus Event',
+                registered: false
               }));
             }
             if (Array.isArray(sbTimetable)) {
-              state.timetable = sbTimetable.map((slot) => ({
-                id: slot.id,
-                day: slot.day,
-                time: slot.time,
-                subject: slot.subject,
-                faculty: slot.faculty || 'Faculty',
-                room: slot.room || '',
-                branch: slot.branch || 'All'
-              }));
+              const grouped = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [] };
+              sbTimetable.forEach((slot) => {
+                const rawDay = String(slot.day || 'Mon').trim();
+                const dayKey = rawDay.slice(0, 3);
+                const key = grouped[dayKey] ? dayKey : 'Mon';
+                grouped[key].push({
+                  id: slot.id,
+                  day: key,
+                  time: slot.time,
+                  subject: slot.subject,
+                  faculty: slot.faculty || 'Faculty',
+                  room: slot.room || 'Room TBD',
+                  branch: slot.branch || 'All'
+                });
+              });
+              state.timetable = grouped;
             }
             if (Array.isArray(sbMaterials)) {
               state.notes = sbMaterials.map((r) => ({

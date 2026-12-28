@@ -3152,9 +3152,9 @@
               state.announcements = sbAnnouncements.filter((a) => {
                 const target = String(a.target_section || 'All').trim().toLowerCase();
                 if (!target || target === 'all' || target === 'all departments') return true;
-                if (!stuDept) return true;
+                if (!stuDept) return false;
                 if ((target === 'computer science' || target === 'cse' || target === 'cs') && (stuDept === 'computer science' || stuDept === 'cse' || stuDept === 'cs')) return true;
-                return target.includes(stuDept) || stuDept.includes(target);
+                return target === stuDept || target.includes(stuDept) || stuDept.includes(target);
               }).map((a) => ({
                 id: a.id,
                 title: a.title,

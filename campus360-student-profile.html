@@ -3105,7 +3105,7 @@
         if (isSupabaseMode()) {
           try {
             const [sbProfile, sbMaterials, sbAnnouncements, sbEvents, sbTimetable, sbLecturers, sbQueries] = await Promise.all([
-              window.Campus360Supabase.getSessionProfile(),
+              window.Campus360Supabase.getSessionProfile().catch(() => null),
               window.Campus360Supabase.listMaterials().catch(() => null),
               window.Campus360Supabase.listAnnouncements ? window.Campus360Supabase.listAnnouncements().catch(() => null) : Promise.resolve(null),
               window.Campus360Supabase.listEvents ? window.Campus360Supabase.listEvents().catch(() => null) : Promise.resolve(null),

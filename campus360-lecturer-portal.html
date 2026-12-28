@@ -4025,6 +4025,26 @@
       };
 
       window.loadAnnouncements = async function loadAnnouncements() {
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.listAnnouncements) {
+          try {
+            const sbRows = await window.Campus360Supabase.listAnnouncements();
+            if (Array.isArray(sbRows)) {
+              state.announcements = sbRows.map((a) => ({
+                id: a.id,
+                title: a.title,
+                category: a.category || 'circular',
+                target_section: a.target_section || 'All',
+                message: a.message || a.body || '',
+                authority: a.authority || 'Campus360',
+                created_at: a.created_at || new Date().toISOString()
+              }));
+              saveLocalState();
+              renderAnnouncements();
+              setApiStatus(true);
+              return;
+            }
+          } catch (_) {}
+        }
         try {
           const res = await apiFetch('/announcements');
           const rows = await res.json();

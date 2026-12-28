@@ -1691,8 +1691,7 @@
 
       function isSupabaseMode() {
         try {
-          const mode = localStorage.getItem('campus360-auth-mode') || sessionStorage.getItem('campus360-auth-mode') || '';
-          return mode === 'supabase' && window.Campus360Supabase && window.Campus360Supabase.isConfigured();
+          return Boolean(window.Campus360Supabase && window.Campus360Supabase.isConfigured());
         } catch (_) { return false; }
       }
 

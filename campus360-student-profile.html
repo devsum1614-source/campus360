@@ -3160,10 +3160,25 @@
                 title: a.title,
                 category: a.category || 'circular',
                 target_section: a.target_section || 'All',
-                message: a.message || '',
+                body: a.body || a.message || '',
+                message: a.message || a.body || '',
                 authority: a.authority || 'Campus360',
                 created_at: a.created_at || new Date().toISOString()
               }));
+              // Also surface published announcements in the Student Notification bell
+              if (!Array.isArray(state.notifications)) state.notifications = [];
+              state.announcements.slice(0, 10).forEach((a) => {
+                const nId = 'ann-' + a.id;
+                if (!state.notifications.some((n) => n.id === nId)) {
+                  state.notifications.unshift({
+                    id: nId,
+                    title: `Announcement: ${a.title}`,
+                    desc: a.body || a.message || '',
+                    time: a.created_at ? new Date(a.created_at).toLocaleDateString() : 'Just now',
+                    read: false
+                  });
+                }
+              });
             }
             if (Array.isArray(sbEvents)) {
               state.events = sbEvents.map((ev) => ({

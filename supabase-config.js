@@ -274,12 +274,14 @@
     const sb = getClient();
     if (!sb) return null;
     const user = (await sb.auth.getUser()).data.user;
+    const text = item.body || item.message || '';
     const { data, error } = await sb.from('announcements').insert({
       created_by: user ? user.id : null,
       title: item.title,
       category: item.category || 'circular',
       target_section: item.target_section || 'All',
-      message: item.message || '',
+      body: text,
+      message: text,
       authority: item.authority || 'Campus360 Admin'
     }).select().single();
     if (error) throw error;

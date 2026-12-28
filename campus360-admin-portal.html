@@ -1393,7 +1393,14 @@
               </div>
               <div class="form-field">
                 <label for="admAnnSection">Target Audience</label>
-                <input id="admAnnSection" class="glass-input" value="All" placeholder="e.g. All or CSE - A">
+                <select id="admAnnSection" class="glass-select">
+                  <option value="All">All (All Departments)</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="EC">EC</option>
+                  <option value="AIML">AIML</option>
+                  <option value="CSDS">CSDS</option>
+                  <option value="Aeronautics">Aeronautics</option>
+                </select>
               </div>
             </div>
             <div class="form-field">
@@ -2353,6 +2360,13 @@
           uDeptSelect.innerHTML = '<option value="">Select Department</option>' +
             allDeptNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
           if (prevVal) uDeptSelect.value = prevVal;
+        }
+        const admAnnSel = document.getElementById('admAnnSection');
+        if (admAnnSel && admAnnSel.tagName === 'SELECT') {
+          const prevAnn = admAnnSel.value || 'All';
+          admAnnSel.innerHTML = '<option value="All">All (All Departments)</option>' +
+            allDeptNames.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+          admAnnSel.value = prevAnn;
         }
 
         if (!state.departments.length) {

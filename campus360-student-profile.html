@@ -3081,9 +3081,12 @@
 
         if (isSupabaseMode()) {
           try {
-            const [sbProfile, sbMaterials] = await Promise.all([
+            const [sbProfile, sbMaterials, sbAnnouncements, sbEvents, sbTimetable] = await Promise.all([
               window.Campus360Supabase.getSessionProfile(),
-              window.Campus360Supabase.listMaterials()
+              window.Campus360Supabase.listMaterials().catch(() => null),
+              window.Campus360Supabase.listAnnouncements ? window.Campus360Supabase.listAnnouncements().catch(() => null) : Promise.resolve(null),
+              window.Campus360Supabase.listEvents ? window.Campus360Supabase.listEvents().catch(() => null) : Promise.resolve(null),
+              window.Campus360Supabase.listTimetable ? window.Campus360Supabase.listTimetable().catch(() => null) : Promise.resolve(null)
             ]);
             if (sbProfile) {
               state.email = sbProfile.email || state.email;
@@ -3092,6 +3095,44 @@
               state.profile.program = sbProfile.department || state.profile.program;
               state.profile.semester = sbProfile.semester || state.profile.semester;
               state.profile.section = sbProfile.section || state.profile.section;
+            }
+            if (Array.isArray(sbAnnouncements)) {
+              const stuDept = String(state.profile.program || '').trim().toLowerCase();
+              state.announcements = sbAnnouncements.filter((a) => {
+                const target = String(a.target_section || 'All').trim().toLowerCase();
+                if (!target || target === 'all' || target === 'all departments') return true;
+                if (!stuDept) return true;
+                if ((target === 'computer science' || target === 'cse' || target === 'cs') && (stuDept === 'computer science' || stuDept === 'cse' || stuDept === 'cs')) return true;
+                return target.includes(stuDept) || stuDept.includes(target);
+              }).map((a) => ({
+                id: a.id,
+                title: a.title,
+                category: a.category || 'circular',
+                target_section: a.target_section || 'All',
+                message: a.message || '',
+                authority: a.authority || 'Campus360',
+                created_at: a.created_at || new Date().toISOString()
+              }));
+            }
+            if (Array.isArray(sbEvents)) {
+              state.events = sbEvents.map((ev) => ({
+                id: ev.id,
+                title: ev.title,
+                event_date: ev.event_date,
+                venue: ev.venue || '',
+                category: ev.category || 'Campus Event'
+              }));
+            }
+            if (Array.isArray(sbTimetable)) {
+              state.timetable = sbTimetable.map((slot) => ({
+                id: slot.id,
+                day: slot.day,
+                time: slot.time,
+                subject: slot.subject,
+                faculty: slot.faculty || 'Faculty',
+                room: slot.room || '',
+                branch: slot.branch || 'All'
+              }));
             }
             if (Array.isArray(sbMaterials)) {
               state.notes = sbMaterials.map((r) => ({

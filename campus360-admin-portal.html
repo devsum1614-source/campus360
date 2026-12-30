@@ -1066,6 +1066,7 @@
           <h2>Account Management</h2>
           <div class="inline-actions">
             <span class="mini-badge" id="userCountBadge">0 Accounts</span>
+            <button type="button" class="btn-glass btn-sm" onclick="refreshAdminUsers(true)">Refresh</button>
             <button type="button" class="btn-primary btn-sm" onclick="openUserModal()">+ Create Account</button>
           </div>
         </div>
@@ -1792,6 +1793,7 @@
         navItems.forEach((n) => n.classList.toggle('active', Number(n.dataset.navTab) === i));
         tabPanels.forEach((p, pi) => p.classList.toggle('active', pi === i));
         setDrawerOpen(false);
+        if (i === 0 || i === 1) refreshAdminUsers();
         if (i === 5) loadCampusBroadcasts();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
@@ -2158,11 +2160,11 @@
         if (editingUserId) {
           const existing = state.users.find((u) => String(u.id) === String(editingUserId));
           if (existing) {
-            if (isSupabaseMode()) {
+            if (isSupabaseMode() && !String(existing.id).startsWith('local-')) {
               window.Campus360Supabase.updateUserAccount(existing.id, {
                 fullName, username, email, role, department, studentId, staffId, semester, section
               }).catch((err) => showToast(err.message || 'Supabase update error'));
-            } else {
+            } else if (!isSupabaseMode()) {
               const tok = getAuthToken();
               if (tok) {
                 fetch(`${API_BASE}/api/admin/users/${existing.id}`, {
@@ -2276,10 +2278,10 @@
         const user = state.users.find((u) => String(u.id) === String(userId));
         if (!user) return;
         user.isActive = !user.isActive;
-        if (isSupabaseMode()) {
+        if (isSupabaseMode() && !String(user.id).startsWith('local-')) {
           window.Campus360Supabase.toggleUserStatus(user.id, user.isActive)
             .catch((err) => showToast(err.message || 'Supabase status update failed'));
-        } else {
+        } else if (!isSupabaseMode()) {
           const tok = getAuthToken();
           if (tok) {
             fetch(`${API_BASE}/api/admin/users/${user.id}/toggle`, {
@@ -2943,87 +2945,26 @@
       };
 
       // 8. Boot & Optional API Sync
-      async function boot() {
-        renderDashboard();
-        renderUsers();
-        renderDepartments();
-        renderAuditLogs();
-        renderNotifications();
-
-        if (isSupabaseMode()) {
-          try {
-            const rows = await window.Campus360Supabase.listUsers();
-            if (Array.isArray(rows)) {
-              state.users = rows.map((r) => ({
-                id: r.id,
-                fullName: r.full_name,
-                username: r.username,
-                email: r.email,
-                role: r.role,
-                department: r.department || '',
-                studentId: r.student_id || '',
-                staffId: r.staff_id || '',
-                semester: r.semester || '',
-                section: r.section || '',
-                isActive: r.is_active !== false,
-                createdAt: r.created_at ? new Date(r.created_at).toLocaleString() : ''
-              }));
-              document.getElementById('apiModeBadge').textContent = 'Supabase Live';
-              document.getElementById('apiModeBadge').className = 'pill-ok';
-              saveState();
-              renderDashboard();
-              renderUsers();
-              loadCampusBroadcasts();
-            }
-          } catch (_) {}
-        } else {
-          loadCampusBroadcasts();
-          const token = getAuthToken();
-          if (!token) {
-            document.getElementById('apiModeBadge').textContent = 'Offline';
-          } else {
-            try {
-              const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
-                headers: { Authorization: `Bearer ${token}` }
-              });
-              if (res.ok) {
-                const data = await res.json();
-                if (data.admin) state.admin = Object.assign(state.admin, data.admin);
-                if (Array.isArray(data.users)) state.users = data.users;
-                if (Array.isArray(data.departments) && data.departments.length > 0) state.departments = data.departments;
-                if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
-                document.getElementById('apiModeBadge').textContent = 'Live API';
-                document.getElementById('apiModeBadge').className = 'pill-ok';
-                saveState();
-                renderDashboard();
-                renderUsers();
-                renderDepartments();
-                renderAuditLogs();
-              }
-            } catch (_) {
-              document.getElementById('apiModeBadge').textContent = 'Local Mode';
-            }
-          }
-        }
-
-        // Merge locally-created accounts into state.users after data loads so they appear in the admin portal.
+      function mergeLocalAccountsIntoState() {
+        let changed = false;
         try {
           const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
-          let changed = false;
           for (const acc of localAccounts) {
-            if (!acc || !acc.role || !acc.username) continue;
+            if (!acc || !acc.role || (!acc.username && !acc.usn && !acc.email)) continue;
+            const accUsername = String(acc.username || acc.usn || acc.email || '').trim();
+            const accEmail = String(acc.email || '').trim();
             const exists = state.users.find((u) =>
-              (acc.role === 'student' && u.studentId && String(u.studentId).toUpperCase() === String(acc.usn).toUpperCase()) ||
-              (acc.role === 'lecturer' && u.staffId && String(u.staffId).toUpperCase() === String(acc.staffId).toUpperCase()) ||
-              (u.email && acc.email && u.email.toLowerCase() === acc.email.toLowerCase()) ||
-              (u.username && acc.username && u.username.toLowerCase() === acc.username.toLowerCase())
+              (acc.role === 'student' && acc.usn && u.studentId && String(u.studentId).toUpperCase() === String(acc.usn).toUpperCase()) ||
+              (acc.role === 'lecturer' && acc.staffId && u.staffId && String(u.staffId).toUpperCase() === String(acc.staffId).toUpperCase()) ||
+              (u.email && accEmail && String(u.email).toLowerCase() === accEmail.toLowerCase()) ||
+              (u.username && accUsername && String(u.username).toLowerCase() === accUsername.toLowerCase())
             );
             if (!exists) {
               state.users.unshift({
                 id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-                fullName: acc.fullName || acc.name || acc.username,
-                username: acc.username,
-                email: acc.email,
+                fullName: acc.fullName || acc.name || accUsername,
+                username: accUsername,
+                email: accEmail,
                 role: acc.role,
                 department: acc.department || acc.branch || '',
                 studentId: acc.usn || '',
@@ -3037,12 +2978,102 @@
               changed = true;
             }
           }
-          if (changed) {
-            saveState();
-            renderUsers();
-            renderDashboard();
-          }
         } catch (_) {}
+        return changed;
+      }
+
+      let lastRefreshAt = 0;
+      let refreshInFlight = false;
+      window.refreshAdminUsers = async function refreshAdminUsers(showFeedback) {
+        if (refreshInFlight) return;
+        const now = Date.now();
+        if (!showFeedback && now - lastRefreshAt < 3000) return;
+        refreshInFlight = true;
+        lastRefreshAt = now;
+        try {
+          if (isSupabaseMode()) {
+            try {
+              const rows = await window.Campus360Supabase.listUsers();
+              if (Array.isArray(rows)) {
+                state.users = rows.map((r) => ({
+                  id: r.id,
+                  fullName: r.full_name,
+                  username: r.username,
+                  email: r.email,
+                  role: r.role,
+                  department: r.department || '',
+                  studentId: r.student_id || '',
+                  staffId: r.staff_id || '',
+                  semester: r.semester || '',
+                  section: r.section || '',
+                  isActive: r.is_active !== false,
+                  createdAt: r.created_at ? new Date(r.created_at).toLocaleString() : ''
+                }));
+                document.getElementById('apiModeBadge').textContent = 'Supabase Live';
+                document.getElementById('apiModeBadge').className = 'pill-ok';
+              }
+            } catch (_) {}
+          } else {
+            const token = getAuthToken();
+            if (!token) {
+              document.getElementById('apiModeBadge').textContent = 'Offline';
+            } else {
+              try {
+                const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
+                  headers: { Authorization: `Bearer ${token}` }
+                });
+                if (res.ok) {
+                  const data = await res.json();
+                  if (data.admin) state.admin = Object.assign(state.admin, data.admin);
+                  if (Array.isArray(data.users)) state.users = data.users;
+                  if (Array.isArray(data.departments) && data.departments.length > 0) state.departments = data.departments;
+                  if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+                  document.getElementById('apiModeBadge').textContent = 'Live API';
+                  document.getElementById('apiModeBadge').className = 'pill-ok';
+                  renderDepartments();
+                  renderAuditLogs();
+                }
+              } catch (_) {
+                document.getElementById('apiModeBadge').textContent = 'Local Mode';
+              }
+            }
+          }
+
+          mergeLocalAccountsIntoState();
+          saveState();
+          renderDashboard();
+          renderUsers();
+          if (showFeedback) showToast(`Synced ${state.users.length} account(s)`);
+        } finally {
+          refreshInFlight = false;
+        }
+      };
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === 'campus360-local-accounts-v1') {
+          if (mergeLocalAccountsIntoState()) {
+            saveState();
+            renderDashboard();
+            renderUsers();
+          }
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshAdminUsers(false);
+      });
+      window.addEventListener('focus', () => refreshAdminUsers(false));
+
+      async function boot() {
+        mergeLocalAccountsIntoState();
+        renderDashboard();
+        renderUsers();
+        renderDepartments();
+        renderAuditLogs();
+        renderNotifications();
+
+        loadCampusBroadcasts();
+        await refreshAdminUsers(false);
       }
 
       boot();

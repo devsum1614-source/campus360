@@ -2909,6 +2909,7 @@
             supabaseSaved = true;
           } catch (err) {
             supabaseError = (err && err.message) || 'Supabase account sync failed';
+            console.warn('[CAMPUS360] Supabase createUserAccount failed:', supabaseError);
           }
         }
 
@@ -2964,7 +2965,7 @@
           logActivity(`Created student account for ${name} (${usn} • ${branch})`, 'Student Account Created', `${name} (${usn}) added to ${branch}.`);
           showToast(supabaseSaved
             ? `Student account created & synced to cloud for ${name} (${usn})`
-            : `Student account created for ${name} (${usn}) — ready to log in!${supabaseError ? ' (Local sync)' : ''}`);
+            : `Student account created locally for ${name} (${usn})${supabaseError ? ` — Cloud sync note: ${supabaseError}` : ' — ready to log in!'}`);
         }
         editingStudentUsn = usn;
         document.getElementById('stFormUsn').readOnly = true;

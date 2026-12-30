@@ -45,6 +45,12 @@ create policy "Profiles: admin can insert"
   to authenticated
   with check (public.is_admin());
 
+drop policy if exists "Profiles: lecturer can insert students" on public.profiles;
+create policy "Profiles: lecturer can insert students"
+  on public.profiles for insert
+  to authenticated
+  with check (role = 'student' and public.is_lecturer_or_admin());
+
 create or replace function public.prevent_profile_privilege_escalation()
 returns trigger
 language plpgsql

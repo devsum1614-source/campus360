@@ -2974,38 +2974,75 @@
               renderDashboard();
               renderUsers();
               loadCampusBroadcasts();
-              return;
             }
           } catch (_) {}
+        } else {
+          loadCampusBroadcasts();
+          const token = getAuthToken();
+          if (!token) {
+            document.getElementById('apiModeBadge').textContent = 'Offline';
+          } else {
+            try {
+              const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (res.ok) {
+                const data = await res.json();
+                if (data.admin) state.admin = Object.assign(state.admin, data.admin);
+                if (Array.isArray(data.users)) state.users = data.users;
+                if (Array.isArray(data.departments) && data.departments.length > 0) state.departments = data.departments;
+                if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+                document.getElementById('apiModeBadge').textContent = 'Live API';
+                document.getElementById('apiModeBadge').className = 'pill-ok';
+                saveState();
+                renderDashboard();
+                renderUsers();
+                renderDepartments();
+                renderAuditLogs();
+              }
+            } catch (_) {
+              document.getElementById('apiModeBadge').textContent = 'Local Mode';
+            }
+          }
         }
 
-        loadCampusBroadcasts();
-        const token = getAuthToken();
-        if (!token) {
-          document.getElementById('apiModeBadge').textContent = 'Offline';
-          return;
-        }
+        // Merge locally-created accounts into state.users after data loads so they appear in the admin portal.
         try {
-          const res = await fetch(`${API_BASE}/api/admin/dashboard`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.admin) state.admin = Object.assign(state.admin, data.admin);
-            if (Array.isArray(data.users)) state.users = data.users;
-            if (Array.isArray(data.departments) && data.departments.length > 0) state.departments = data.departments;
-            if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
-            document.getElementById('apiModeBadge').textContent = 'Live API';
-            document.getElementById('apiModeBadge').className = 'pill-ok';
-            saveState();
-            renderDashboard();
-            renderUsers();
-            renderDepartments();
-            renderAuditLogs();
+          const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+          let changed = false;
+          for (const acc of localAccounts) {
+            if (!acc || !acc.role || !acc.username) continue;
+            const exists = state.users.find((u) =>
+              (acc.role === 'student' && u.studentId && String(u.studentId).toUpperCase() === String(acc.usn).toUpperCase()) ||
+              (acc.role === 'lecturer' && u.staffId && String(u.staffId).toUpperCase() === String(acc.staffId).toUpperCase()) ||
+              (u.email && acc.email && u.email.toLowerCase() === acc.email.toLowerCase()) ||
+              (u.username && acc.username && u.username.toLowerCase() === acc.username.toLowerCase())
+            );
+            if (!exists) {
+              state.users.unshift({
+                id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                fullName: acc.fullName || acc.name || acc.username,
+                username: acc.username,
+                email: acc.email,
+                role: acc.role,
+                department: acc.department || acc.branch || '',
+                studentId: acc.usn || '',
+                staffId: acc.staffId || '',
+                semester: acc.semester || '',
+                section: acc.section || '',
+                isActive: true,
+                createdAt: new Date().toLocaleString(),
+                _local: true
+              });
+              changed = true;
+            }
           }
-        } catch (_) {
-          document.getElementById('apiModeBadge').textContent = 'Local Mode';
-        }
+          if (changed) {
+            saveState();
+            renderUsers();
+            renderDashboard();
+          }
+        } catch (_) {}
       }
 
       boot();

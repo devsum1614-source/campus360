@@ -4606,6 +4606,130 @@
       loadEvents();
       loadTimetable();
       loadQueries();
+
+      // Auto-sync student accounts created or edited in Admin Portal or other Lecturer tabs
+      let lastStudentSyncAt = 0;
+      let studentSyncInFlight = false;
+      async function syncStudentsFromCloudAndLocal(force) {
+        if (studentSyncInFlight) return;
+        const now = Date.now();
+        if (!force && now - lastStudentSyncAt < 3000) return;
+        studentSyncInFlight = true;
+        lastStudentSyncAt = now;
+        try {
+          let changed = false;
+          const upsertStudent = (rec) => {
+            const usn = String(rec.usn || '').trim().toUpperCase();
+            if (!usn) return;
+            const idx = state.students.findIndex((s) => String(s.usn || '').toUpperCase() === usn);
+            if (idx >= 0) {
+              const cur = state.students[idx];
+              const nextStatus = rec.isActive === false ? 'Inactive' : (cur.status || 'Regular');
+              if (
+                (rec.name && cur.name !== rec.name) ||
+                (rec.email && cur.email !== rec.email) ||
+                (rec.branch && cur.branch !== rec.branch) ||
+                (rec.semester && String(cur.semester || '') !== String(rec.semester)) ||
+                (rec.section && cur.section !== rec.section) ||
+                cur.status !== nextStatus
+              ) {
+                state.students[idx] = Object.assign({}, cur, {
+                  name: rec.name || cur.name,
+                  email: rec.email || cur.email,
+                  branch: rec.branch || cur.branch,
+                  semester: rec.semester || cur.semester,
+                  section: rec.section || cur.section,
+                  status: nextStatus
+                });
+                changed = true;
+              }
+            } else {
+              state.students.unshift({
+                usn,
+                rollNo: rec.rollNo || usn,
+                name: rec.name || usn,
+                email: rec.email || '',
+                branch: rec.branch || 'Computer Science',
+                semester: rec.semester || '1',
+                section: rec.section || 'A',
+                status: rec.isActive === false ? 'Inactive' : 'Regular',
+                documents: []
+              });
+              changed = true;
+            }
+          };
+
+          if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.listUsers) {
+            try {
+              const rows = await window.Campus360Supabase.listUsers();
+              if (Array.isArray(rows)) {
+                rows.filter((r) => r.role === 'student').forEach((r) => {
+                  upsertStudent({
+                    usn: r.student_id || r.username,
+                    name: r.full_name,
+                    email: r.email,
+                    branch: r.department,
+                    semester: r.semester,
+                    section: r.section,
+                    isActive: r.is_active !== false
+                  });
+                });
+              }
+            } catch (_) {}
+          }
+
+          try {
+            const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+            localAccounts.filter((a) => a && a.role === 'student').forEach((a) => {
+              upsertStudent({
+                usn: a.usn || a.username,
+                rollNo: a.rollNo,
+                name: a.fullName || a.name,
+                email: a.email,
+                branch: a.branch || a.department,
+                semester: a.semester,
+                section: a.section,
+                isActive: a.isActive !== false
+              });
+            });
+          } catch (_) {}
+
+          if (changed) {
+            saveLocalState();
+            loadStudents();
+            renderClassRoster();
+            renderNoDueTable();
+          }
+        } finally {
+          studentSyncInFlight = false;
+        }
+      }
+
+      syncStudentsFromCloudAndLocal(true);
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || e.key === 'campus360-local-accounts-v1') {
+          syncStudentsFromCloudAndLocal(true);
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncStudentsFromCloudAndLocal(false);
+      });
+      window.addEventListener('focus', () => syncStudentsFromCloudAndLocal(false));
+
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const accountsChannel = new BroadcastChannel('campus360-accounts-sync');
+          accountsChannel.addEventListener('message', () => syncStudentsFromCloudAndLocal(true));
+        }
+      } catch (_) {}
+
+      if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.subscribeToProfiles) {
+        window.Campus360Supabase.subscribeToProfiles(() => syncStudentsFromCloudAndLocal(true));
+      }
+      setInterval(() => {
+        if (!document.hidden) syncStudentsFromCloudAndLocal(false);
+      }, 8000);
     })();
   </script>
   <script src="grading-portal.js"></script>

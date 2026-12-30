@@ -2125,6 +2125,11 @@
               list.unshift(rec);
             }
             localStorage.setItem('campus360-local-accounts-v1', JSON.stringify(list));
+            if (typeof BroadcastChannel !== 'undefined') {
+              const bc = new BroadcastChannel('campus360-accounts-sync');
+              bc.postMessage({ type: 'accounts-updated' });
+              bc.close();
+            }
           } catch (_) {}
         }
 
@@ -2292,6 +2297,13 @@
         }
         saveState();
         renderUsers();
+        try {
+          if (typeof BroadcastChannel !== 'undefined') {
+            const bc = new BroadcastChannel('campus360-accounts-sync');
+            bc.postMessage({ type: 'accounts-updated' });
+            bc.close();
+          }
+        } catch (_) {}
         const verb = user.isActive ? 'Activated' : 'Deactivated';
         logAdminAction(`${verb} account: ${user.username}`, 'Account Status Changed');
         showToast(`${verb} ${user.username}`);

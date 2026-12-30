@@ -441,6 +441,22 @@
     return data;
   }
 
+  // Subscribe to live profile changes (for instant Admin Portal auto-updates)
+  function subscribeToProfiles(onChange) {
+    const sb = getClient();
+    if (!sb || typeof onChange !== 'function') return null;
+    try {
+      return sb
+        .channel('campus360-profiles-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, function (payload) {
+          try { onChange(payload); } catch (_) {}
+        })
+        .subscribe();
+    } catch (_) {
+      return null;
+    }
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,
@@ -451,6 +467,7 @@
     createUserAccount,
     updateUserAccount,
     toggleUserStatus,
+    subscribeToProfiles,
     listMaterials,
     publishMaterial,
     removeMaterial,

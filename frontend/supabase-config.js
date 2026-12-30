@@ -169,10 +169,14 @@
       .single();
     if (profErr) throw profErr;
 
-    await sb.from('audit_logs').insert({
-      actor_id: (await sb.auth.getUser()).data.user?.id || null,
-      action: `Created ${payload.role} account: ${payload.username} (${payload.email})`
-    });
+    // Audit log is best-effort — only admin can write to audit_logs (RLS).
+    // Don't fail account creation if the audit log insert is denied.
+    try {
+      await sb.from('audit_logs').insert({
+        actor_id: (await sb.auth.getUser()).data.user?.id || null,
+        action: `Created ${payload.role} account: ${payload.username} (${payload.email})`
+      });
+    } catch (_) {}
 
     return inserted;
   }
@@ -437,6 +441,22 @@
     return data;
   }
 
+  // Subscribe to live profile changes (for instant Admin Portal auto-updates)
+  function subscribeToProfiles(onChange) {
+    const sb = getClient();
+    if (!sb || typeof onChange !== 'function') return null;
+    try {
+      return sb
+        .channel('campus360-profiles-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, function (payload) {
+          try { onChange(payload); } catch (_) {}
+        })
+        .subscribe();
+    } catch (_) {
+      return null;
+    }
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,
@@ -447,6 +467,7 @@
     createUserAccount,
     updateUserAccount,
     toggleUserStatus,
+    subscribeToProfiles,
     listMaterials,
     publishMaterial,
     removeMaterial,

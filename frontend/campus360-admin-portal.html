@@ -3064,6 +3064,20 @@
       });
       window.addEventListener('focus', () => refreshAdminUsers(false));
 
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const accountsChannel = new BroadcastChannel('campus360-accounts-sync');
+          accountsChannel.addEventListener('message', () => {
+            if (mergeLocalAccountsIntoState()) {
+              saveState();
+              renderDashboard();
+              renderUsers();
+            }
+            refreshAdminUsers(false);
+          });
+        }
+      } catch (_) {}
+
       async function boot() {
         mergeLocalAccountsIntoState();
         renderDashboard();
@@ -3074,6 +3088,13 @@
 
         loadCampusBroadcasts();
         await refreshAdminUsers(false);
+
+        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.subscribeToProfiles) {
+          window.Campus360Supabase.subscribeToProfiles(() => refreshAdminUsers(false));
+        }
+        setInterval(() => {
+          if (!document.hidden) refreshAdminUsers(false);
+        }, 8000);
       }
 
       boot();

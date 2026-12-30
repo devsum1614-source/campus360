@@ -2933,6 +2933,11 @@
           if (accIdx >= 0) localAccounts[accIdx] = Object.assign({}, localAccounts[accIdx], accRecord);
           else localAccounts.unshift(accRecord);
           localStorage.setItem('campus360-local-accounts-v1', JSON.stringify(localAccounts));
+          if (typeof BroadcastChannel !== 'undefined') {
+            const bc = new BroadcastChannel('campus360-accounts-sync');
+            bc.postMessage({ type: 'accounts-updated', usn });
+            bc.close();
+          }
         } catch (_) {}
 
         try {

@@ -169,10 +169,14 @@
       .single();
     if (profErr) throw profErr;
 
-    await sb.from('audit_logs').insert({
-      actor_id: (await sb.auth.getUser()).data.user?.id || null,
-      action: `Created ${payload.role} account: ${payload.username} (${payload.email})`
-    });
+    // Audit log is best-effort — only admin can write to audit_logs (RLS).
+    // Don't fail account creation if the audit log insert is denied.
+    try {
+      await sb.from('audit_logs').insert({
+        actor_id: (await sb.auth.getUser()).data.user?.id || null,
+        action: `Created ${payload.role} account: ${payload.username} (${payload.email})`
+      });
+    } catch (_) {}
 
     return inserted;
   }

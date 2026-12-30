@@ -3008,6 +3008,38 @@
         }
       }
 
+      // Merge locally-created accounts (from lecturer/admin portals) into state.users
+      // so they appear in the admin portal even when Supabase/API is unavailable.
+      try {
+        const localAccounts = JSON.parse(localStorage.getItem('campus360-local-accounts-v1') || '[]');
+        for (const acc of localAccounts) {
+          if (!acc || !acc.role || !acc.username) continue;
+          const exists = state.users.find((u) =>
+            (acc.role === 'student' && u.studentId && String(u.studentId).toUpperCase() === String(acc.usn).toUpperCase()) ||
+            (acc.role === 'lecturer' && u.staffId && String(u.staffId).toUpperCase() === String(acc.staffId).toUpperCase()) ||
+            u.email.toLowerCase() === acc.email.toLowerCase() ||
+            u.username.toLowerCase() === acc.username.toLowerCase()
+          );
+          if (!exists) {
+            state.users.unshift({
+              id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+              fullName: acc.fullName || acc.name || acc.username,
+              username: acc.username,
+              email: acc.email,
+              role: acc.role,
+              department: acc.department || acc.branch || '',
+              studentId: acc.usn || '',
+              staffId: acc.staffId || '',
+              semester: acc.semester || '',
+              section: acc.section || '',
+              isActive: true,
+              createdAt: new Date().toLocaleString(),
+              _local: true
+            });
+          }
+        }
+      } catch (_) {}
+
       boot();
     })();
   </script>

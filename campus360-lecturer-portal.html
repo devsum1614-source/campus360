@@ -2976,6 +2976,32 @@
         document.getElementById('stFormUsn').readOnly = true;
         document.getElementById('stDocStudentLabel').textContent = `${name} (${usn})`;
         saveLocalState();
+
+        // Also ensure student account is written into the global accounts storage key so Admin portal picks it up instantly
+        try {
+          const allAccs = JSON.parse(localStorage.getItem('campus360-admin-portal-clean-v1') || '{}');
+          if (!Array.isArray(allAccs.users)) allAccs.users = [];
+          const existsInAdmin = allAccs.users.find((u) => String(u.studentId || '').toUpperCase() === usn || String(u.username || '').toUpperCase() === usn);
+          if (!existsInAdmin) {
+            allAccs.users.unshift({
+              id: 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+              fullName: name,
+              username: usn,
+              email,
+              role: 'student',
+              department: branch,
+              studentId: usn,
+              staffId: '',
+              semester: String(payload.semester || ''),
+              section: payload.section || 'A',
+              isActive: true,
+              createdAt: new Date().toLocaleString(),
+              _local: true
+            });
+            localStorage.setItem('campus360-admin-portal-clean-v1', JSON.stringify(allAccs));
+          }
+        } catch (_) {}
+
         loadStudents();
         renderClassRoster();
         loadSubmissions();

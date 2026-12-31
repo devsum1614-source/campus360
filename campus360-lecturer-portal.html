@@ -4050,81 +4050,59 @@
       window.postAnnouncement = async function postAnnouncement() {
         const title = document.getElementById('annTitle').value.trim();
         const message = document.getElementById('annMsg').value.trim();
-        const category = (document.getElementById('annCat') && document.getElementById('annCat').value) || 'circular';
+        const category = document.getElementById('annCat')?.value || 'circular';
         const target_section = document.getElementById('annSection').value || 'All';
         if (!title || !message) { showToast('Please enter Announcement Title and Message'); return; }
-
-        let savedAnn = { id: Date.now(), title, message, category, target_section, authority: (state.faculty && state.faculty.fullName) || 'Faculty', created_at: new Date().toISOString() };
-        let syncedCloud = false;
-        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.publishAnnouncement) {
-          try {
-            const sbRow = await window.Campus360Supabase.publishAnnouncement(savedAnn);
-            if (sbRow) { savedAnn = sbRow; syncedCloud = true; setApiStatus(true); }
-          } catch (_) {}
-        }
-        if (!syncedCloud) {
-          try {
+        const item = { title, message, category, target_section,
+          authority: (state.faculty && state.faculty.fullName) || 'Faculty' };
+        try {
+          let saved;
+          if (isSupabaseMode()) {
+            saved = await window.Campus360Supabase.publishAnnouncement(item);
+          } else {
             const res = await apiFetch('/announcements', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                title,
-                message,
-                category,
-                target_section,
-                authority: (state.faculty && state.faculty.fullName) || 'Faculty',
-                createdByRole: 'lecturer'
-              })
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...item, createdByRole: 'lecturer' })
             });
             const data = await res.json();
-            if (data.announcement) savedAnn = data.announcement;
-            else if (data.id) savedAnn.id = data.id;
-            setApiStatus(true);
-          } catch (_) {
-            setApiStatus(false);
+            saved = data.announcement || (data.id ? { ...item, id: data.id } : null);
           }
+          if (!saved) throw new Error('Announcement was not saved');
+          state.announcements.unshift(saved);
+          saveLocalState();
+          renderAnnouncements();
+          document.getElementById('annTitle').value = '';
+          document.getElementById('annMsg').value = '';
+          logActivity(`Published announcement "${title}" (${target_section})`, 'Announcement Published', title);
+          showToast('Announcement published');
+        } catch (error) {
+          showToast('Could not publish announcement: ' + (error.message || 'Please try again'));
         }
-
-        state.announcements.unshift(savedAnn);
-        saveLocalState();
-        renderAnnouncements();
-        document.getElementById('annTitle').value = '';
-        document.getElementById('annMsg').value = '';
-        logActivity(`Published announcement "${title}" (${target_section})`, 'Announcement Published', title);
-        showToast('Announcement published');
       };
 
       window.loadAnnouncements = async function loadAnnouncements() {
-        if (isSupabaseMode() && window.Campus360Supabase && window.Campus360Supabase.listAnnouncements) {
-          try {
-            const sbRows = await window.Campus360Supabase.listAnnouncements();
-            if (Array.isArray(sbRows)) {
-              state.announcements = sbRows.map((a) => ({
-                id: a.id,
-                title: a.title,
-                category: a.category || 'circular',
-                target_section: a.target_section || 'All',
-                message: a.message || a.body || '',
-                authority: a.authority || 'Campus360',
-                created_at: a.created_at || new Date().toISOString()
-              }));
-              saveLocalState();
-              renderAnnouncements();
-              setApiStatus(true);
-              return;
-            }
-          } catch (_) {}
-        }
         try {
-          const res = await apiFetch('/announcements');
-          const rows = await res.json();
-          if (Array.isArray(rows)) {
-            state.announcements = rows;
+          let rows;
+          if (isSupabaseMode()) {
+            rows = await window.Campus360Supabase.listAnnouncements();
+          } else {
+            const res = await apiFetch('/announcements');
+            rows = await res.json();
+          }
+          if (!Array.isArray(rows)) throw new Error('Invalid announcement response');
+          state.announcements = rows.map(a => ({
+            ...a, message: a.message || a.body || '', target_section: a.target_section || 'All'
+          }));
+          saveLocalState();
+          renderAnnouncements();
+        } catch (error) {
+          if (isSupabaseMode()) {
+            state.announcements = [];
             saveLocalState();
             renderAnnouncements();
-            setApiStatus(true);
           }
-        } catch (_) {}
+          showToast('Could not refresh announcements: ' + (error.message || 'Please try again'));
+        }
       };
 
       // 10. FEATURES 11 & 12: Academic Events & Registrations

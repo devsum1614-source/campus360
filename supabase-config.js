@@ -281,36 +281,70 @@
   }
 
   // Global Broadcasts: Announcements, Events & Timetable (synced to all users)
+  const NOTICE_PREFIX = 'CAMPUS360_NOTICE_V1:';
+
+  function normalizeAnnouncement(row) {
+    if (!row) return row;
+    let body = String(row.body || row.message || '');
+    let metadata = {};
+    if (body.startsWith(NOTICE_PREFIX)) {
+      try {
+        const decoded = JSON.parse(body.slice(NOTICE_PREFIX.length));
+        if (decoded && typeof decoded.text === 'string') {
+          body = decoded.text;
+          metadata = decoded;
+        }
+      } catch (_) {}
+    }
+    return Object.assign({}, row, {
+      body, message: body,
+      target_section: row.target_section || metadata.target_section || 'All',
+      authority: row.authority || metadata.authority || 'Campus360'
+    });
+  }
+
   async function listAnnouncements() {
     const sb = getClient();
-    if (!sb) return null;
+    if (!sb) throw new Error('Cloud announcement service unavailable');
     const { data, error } = await sb.from('announcements').select('*').order('created_at', { ascending: false });
     if (error) throw error;
-    return data || [];
+    return (data || []).map(normalizeAnnouncement);
   }
+
   async function publishAnnouncement(item) {
     const sb = getClient();
-    if (!sb) return null;
-    const user = (await sb.auth.getUser()).data.user;
-    const text = item.body || item.message || '';
-    const { data, error } = await sb.from('announcements').insert({
-      created_by: user ? user.id : null,
-      title: item.title,
-      category: item.category || 'circular',
-      target_section: item.target_section || 'All',
-      body: text,
-      message: text,
-      authority: item.authority || 'Campus360 Admin'
-    }).select().single();
-    if (error) throw error;
-    return data;
+    if (!sb) throw new Error('Cloud announcement service unavailable');
+    const { data: sessionData, error: sessionError } = await sb.auth.getUser();
+    if (sessionError) throw sessionError;
+    if (!sessionData.user) throw new Error('Please sign in again before publishing');
+    const body = String(item.body || item.message || '');
+    const base = {
+      created_by: sessionData.user.id, title: item.title,
+      category: item.category || 'circular', body
+    };
+    const target = item.target_section || 'All';
+    const authority = item.authority || 'Campus360';
+    let result = await sb.from('announcements').insert(Object.assign({}, base, {
+      target_section: target, message: body, authority
+    })).select().single();
+    // Older installations have only the base announcement columns.
+    if (result.error && (result.error.code === 'PGRST204' || result.error.code === '42703') &&
+        /target_section|message|authority/i.test(result.error.message || '')) {
+      result = await sb.from('announcements').insert(Object.assign({}, base, {
+        body: NOTICE_PREFIX + JSON.stringify({ text: body, target_section: target, authority })
+      })).select().single();
+    }
+    if (result.error) throw result.error;
+    if (!result.data) throw new Error('Announcement was not saved');
+    return normalizeAnnouncement(result.data);
   }
+
   async function deleteAnnouncement(id) {
     const sb = getClient();
     if (!sb) throw new Error('Cloud announcement service unavailable');
     const { data, error } = await sb.from('announcements').delete().eq('id', id).select('id');
     if (error) throw error;
-    if (!data || !data.length) throw new Error('Announcement was not deleted');
+    if (!data || !data.length) throw new Error('No shared announcement was deleted. Refresh and check your lecturer account.');
     return data[0];
   }
 

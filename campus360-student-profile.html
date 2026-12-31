@@ -2986,6 +2986,8 @@
       }
 
       async function syncSharedCampusData() {
+        // The hosted portal uses the shared cloud feed exclusively.
+        if (isSupabaseMode()) return refreshCloudAnnouncements();
         const usn = (state.profile && state.profile.usn ? state.profile.usn : '').trim().toUpperCase();
         try {
           const [ttRes, annRes, evtRes, matRes, asgRes] = await Promise.all([
@@ -3336,14 +3338,24 @@
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
           renderAnnouncements();
           renderNotifications();
-        } catch (_) {
-          // Keep the last successful view during a temporary network failure.
+        } catch (error) {
+          state.announcements = [];
+          state.notifications = (state.notifications || []).filter(n => !String(n.id || '').startsWith('ann-'));
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          renderAnnouncements();
+          renderNotifications();
+          const pinned = document.getElementById('pinnedBody');
+          if (pinned) pinned.textContent = 'Announcements could not be refreshed. Please sign in again or try again shortly.';
         } finally {
           announcementRefreshInFlight = false;
         }
       }
 
-      boot();
+      if (isSupabaseMode()) {
+        state.announcements = [];
+        state.notifications = (state.notifications || []).filter(n => !String(n.id || '').startsWith('ann-'));
+      }
+      boot().then(refreshCloudAnnouncements).catch(() => refreshCloudAnnouncements());
       window.addEventListener('focus', syncGradingMarks);
       setInterval(() => {
         if (!document.hidden) syncGradingMarks();

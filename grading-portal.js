@@ -181,7 +181,29 @@
     }
   }
 
+  function cloudResults() {
+    return Boolean(window.Campus360Supabase && window.Campus360Supabase.isConfigured());
+  }
+
+  function fromCloudMark(m) {
+    return Object.assign({}, m, {
+      studentName: m.student_name, subjectName: m.subject_name,
+      test_type: m.assessment, maxScore: m.max_score,
+      approvedBy: m.approved_by, aiAssisted: m.ai_assisted
+    });
+  }
+
+  async function publishCloudMarks(rows, roleName) {
+    const saved = await window.Campus360Supabase.publishMarks(rows.map(row =>
+      Object.assign({}, row, { approvedBy: row.approvedBy || getApprover(roleName) })));
+    return saved.map(fromCloudMark);
+  }
+
   async function publishMark(payload) {
+    if (cloudResults()) {
+      const saved = await publishCloudMarks([payload], payload.role || role);
+      return { mark: saved[0] };
+    }
     return request('/marks', jsonOptions('POST', Object.assign({}, payload, {
       approved: true,
       approvedBy: payload.approvedBy || getApprover(payload.role)
@@ -189,7 +211,9 @@
   }
 
   async function refreshMarks() {
-    const result = await request('/marks');
+    const result = cloudResults()
+      ? { marks: (await window.Campus360Supabase.listMarks()).map(fromCloudMark) }
+      : await request('/marks');
     cachedMarks = Array.isArray(result.marks) ? result.marks : [];
     if (role === 'lecturer' && window.replaceMarksFromDatabase) {
       window.replaceMarksFromDatabase(cachedMarks);
@@ -403,6 +427,7 @@
   }
 
   async function deleteMark(id) {
+    if (cloudResults()) return window.Campus360Supabase.deleteMark(id);
     await request(`/marks/${encodeURIComponent(id)}`, { method: 'DELETE' });
   }
 
@@ -480,7 +505,7 @@
           approvedBy: getApprover(roleName),
           fileName: file.name,
           fileData,
-          autoPublish: Boolean(autoPublish)
+          autoPublish: Boolean(autoPublish && !cloudResults())
         }, defaults);
         const res = await request('/results/bulk-ai', jsonOptions('POST', payload));
         rows = Array.isArray(res.results) ? res.results : [];
@@ -488,20 +513,28 @@
         modelLabel = res.model || 'g4f AI';
       } catch (_) {
         localAiMode = true;
+        if (!/\.(csv|txt|json)$/i.test(file.name)) {
+          throw new Error('PDF and Excel extraction requires the grading service. Use CSV or JSON for cloud publishing.');
+        }
         const text = await readFileAsText(file);
         rows = parseBulkFileLocally(text, file.name, defaults);
         if (!rows.length) {
           throw new Error('Could not find USN rows in this file. Use CSV, TXT, or JSON with USN and Score columns (or start grading_server.py for PDF/XLSX).');
         }
-        if (autoPublish) {
+        if (autoPublish && !cloudResults()) {
           saveMarksLocally(rows);
           published = true;
         }
       }
+      if (autoPublish && cloudResults()) {
+        if (!rows.length) throw new Error('No valid results to publish.');
+        await publishCloudMarks(rows, roleName);
+        published = true;
+      }
       bulkExtractedByRole[roleName] = rows;
       renderBulkPreview(roleName, rows, published);
       if (published) {
-        if (!localAiMode) await refreshMarks();
+        if (cloudResults() || !localAiMode) await refreshMarks();
         setStatus(
           statusId,
           `Published ${rows.length} student result${rows.length === 1 ? '' : 's'} to their respective student portals (${modelLabel}).`,
@@ -533,6 +566,12 @@
     const pubBtn = document.getElementById(`${prefix}PublishBtn`);
     if (pubBtn) pubBtn.disabled = true;
     try {
+      if (cloudResults()) {
+        const saved = await publishCloudMarks(rows, roleName);
+        renderBulkPreview(roleName, rows, true);
+        setStatus(statusId, `Published ${saved.length} student results to Campus360.`, true);
+        return;
+      }
       try {
         const res = await request('/marks/bulk', jsonOptions('POST', {
           role: roleName,

@@ -1605,6 +1605,7 @@
             <div class="inline-actions">
               <input id="marksSearch" class="glass-input" placeholder="Filter by USN or Subject..." oninput="renderMarks()" style="width:190px; padding:6.5px 11px; font-size:12.4px;">
               <span class="mini-badge" id="marksCountBadge">0 Entries</span>
+              <button type="button" class="btn-glass btn-sm" onclick="syncExistingResults()">Publish missing local results</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -3366,6 +3367,35 @@
         }
       };
 
+      window.syncExistingResults = async function () {
+        if (!isSupabaseMode() || !window.Campus360Supabase || !window.Campus360Supabase.publishMarks) {
+          showToast('Cloud results service unavailable');
+          return;
+        }
+        try {
+          const cloud = await window.Campus360Supabase.listMarks();
+          const key = m => [String(m.usn || '').trim().toUpperCase(),
+            String(m.subject || '').trim().toUpperCase(), String(m.assessment || m.test_type || '').trim()].join('|');
+          const existing = new Set(cloud.map(key));
+          const pending = [];
+          for (const m of state.marks || []) {
+            const k = key(m);
+            if (!m.usn || !m.subject || !(m.assessment || m.test_type) || existing.has(k)) continue;
+            existing.add(k);
+            pending.push({ ...m, assessment: m.assessment || m.test_type,
+              maxScore: m.max_score || m.maxScore, subjectName: m.subject_name || m.subjectName,
+              approvedBy: m.approvedBy || m.approved_by || '' });
+          }
+          if (!pending.length) { showToast('No missing local results to publish'); return; }
+          if (!confirm('Publish ' + pending.length + ' missing local result(s) to their student accounts? Verify the ledger first.')) return;
+          await window.Campus360Supabase.publishMarks(pending);
+          await window.Campus360Grading.refreshMarks();
+          showToast('Published ' + pending.length + ' local results');
+        } catch (error) {
+          showToast('Could not publish local results: ' + (error.message || 'Please try again'));
+        }
+      };
+
       window.saveMarks = async function saveMarks() {
         const usn = document.getElementById('markUsn').value.trim().toUpperCase();
         const subject = document.getElementById('markSub').value.trim().toUpperCase();
@@ -3996,17 +4026,25 @@
 
       window.deleteAnnouncement = async function deleteAnnouncement(id) {
         const target = state.announcements.find((a) => String(a.id) === String(id));
-        state.announcements = state.announcements.filter((a) => String(a.id) !== String(id));
-        saveLocalState();
-        renderAnnouncements();
+        if (!target) return;
         try {
-          await apiFetch(`/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          setApiStatus(true);
-        } catch (_) {
-          setApiStatus(false);
+          if (isSupabaseMode()) {
+            if (!window.Campus360Supabase || !window.Campus360Supabase.deleteAnnouncement) {
+              throw new Error('Cloud announcement service unavailable');
+            }
+            await window.Campus360Supabase.deleteAnnouncement(id);
+          } else {
+            await apiFetch(`/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          }
+          state.announcements = state.announcements.filter((a) => String(a.id) !== String(id));
+          saveLocalState();
+          renderAnnouncements();
+          logActivity(`Deleted announcement "${target.title}"`, 'Announcement Deleted', target.title);
+          showToast('Announcement deleted');
+        } catch (error) {
+          showToast('Could not delete announcement: ' + (error.message || 'Please try again'));
+          await loadAnnouncements();
         }
-        logActivity(`Deleted announcement "${target ? target.title : id}"`, 'Announcement Deleted', target ? target.title : '');
-        showToast('Announcement deleted');
       };
 
       window.postAnnouncement = async function postAnnouncement() {

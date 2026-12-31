@@ -2034,7 +2034,7 @@
           if (pubList.length === 0) {
             pubWrap.innerHTML = '<div class="empty-state"><strong>No detailed test feedback published yet</strong>When your lecturer or admin publishes graded test results, scores, feedback, and attached marks cards will appear here.</div>';
           } else {
-            pubWrap.innerHTML = pubList.map((m) => `
+            pubWrap.innerHTML = pubList.map((m, index) => `
               <div class="list-item">
                 <div>
                   <h4>${escHtml(m.subject)}${m.subject_name ? ' — ' + escHtml(m.subject_name) : ''} • ${escHtml(m.assessment || m.test_type || 'Assessment')}</h4>
@@ -2043,7 +2043,9 @@
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                   <span class="pill-ok">${escHtml(m.standing || 'Published')}</span>
-                  ${m.file_name ? `<a class="btn-glass btn-sm" href="${GRADING_API_BASE}/marks/${encodeURIComponent(m.id)}/file" download="${escHtml(m.file_name)}">${escHtml(m.file_name)}</a>` : ''}
+                  ${m.file_name ? (m.file_path && isSupabaseMode()
+                    ? `<button type="button" class="btn-glass btn-sm" onclick="openPublishedResultFile(${index})">${escHtml(m.file_name)}</button>`
+                    : `<a class="btn-glass btn-sm" href="${GRADING_API_BASE}/marks/${encodeURIComponent(m.id)}/file" download="${escHtml(m.file_name)}">${escHtml(m.file_name)}</a>`) : ''}
                 </div>
               </div>
             `).join('');
@@ -3024,16 +3026,41 @@
         } catch (_) {}
       }
 
+      window.openPublishedResultFile = async function (index) {
+        const mark = (state.publishedResults || [])[index];
+        if (!mark || !mark.file_path) return;
+        try {
+          const url = await window.Campus360Supabase.resultFileUrl(mark.file_path);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = mark.file_name || 'result';
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.click();
+        } catch (_) {
+          alert('Could not open the result file. Please try again.');
+        }
+      };
+
       async function syncGradingMarks() {
         const myUsn = (state.profile && state.profile.usn ? state.profile.usn : '').trim().toUpperCase();
         try {
-          const res = await fetch(`${GRADING_API_BASE}/marks`);
-          if (!res.ok) return;
-          const data = await res.json();
-          const allMarks = Array.isArray(data.marks) ? data.marks : [];
-          const mine = myUsn
-            ? allMarks.filter((m) => String(m.usn || '').trim().toUpperCase() === myUsn)
-            : allMarks;
+          if (!myUsn) return;
+          let allMarks;
+          if (isSupabaseMode()) {
+            allMarks = await window.Campus360Supabase.listMarks(myUsn);
+          } else {
+            const res = await fetch(`${GRADING_API_BASE}/marks`);
+            if (!res.ok) return;
+            const data = await res.json();
+            allMarks = Array.isArray(data.marks) ? data.marks : [];
+          }
+          const mine = allMarks.filter((m) => String(m.usn || '').trim().toUpperCase() === myUsn)
+            .map((m) => ({
+              ...m, approvedBy: m.approvedBy || m.approved_by || '',
+              aiAssisted: Boolean(m.aiAssisted || m.ai_assisted),
+              subject_name: m.subject_name || m.subjectName || ''
+            }));
           const iaBySubj = new Map();
           const semRows = [];
           mine.forEach((m) => {
@@ -3237,6 +3264,7 @@
               }));
             }
             renderAll();
+            await syncGradingMarks();
             return;
           } catch (_) {}
         }
@@ -3268,7 +3296,65 @@
         await Promise.all([syncSharedCampusData(), syncGradingMarks(), refreshQueriesFromServer()]);
       }
 
+      // Refresh cloud announcements while the student page is open.
+      let announcementRefreshInFlight = false;
+      async function refreshCloudAnnouncements() {
+        if (!isSupabaseMode() || !window.Campus360Supabase ||
+            !window.Campus360Supabase.listAnnouncements || announcementRefreshInFlight) return;
+        announcementRefreshInFlight = true;
+        try {
+          const rows = await window.Campus360Supabase.listAnnouncements();
+          if (!Array.isArray(rows)) return;
+          const dept = String(state.profile.program || '').trim().toLowerCase();
+          const csNames = ['computer science', 'cse', 'cs'];
+          state.announcements = rows.filter((a) => {
+            const target = String(a.target_section || 'All').trim().toLowerCase();
+            if (!target || target === 'all' || target === 'all departments') return true;
+            if (!dept) return false;
+            if (csNames.includes(target) && csNames.includes(dept)) return true;
+            return target === dept || target.includes(dept) || dept.includes(target);
+          }).map((a) => ({
+            id: a.id, title: a.title, category: a.category || 'circular',
+            target_section: a.target_section || 'All', body: a.body || a.message || '',
+            message: a.message || a.body || '', authority: a.authority || 'Campus360',
+            created_at: a.created_at || ''
+          }));
+          const activeIds = new Set(state.announcements.map((a) => 'ann-' + a.id));
+          if (!Array.isArray(state.notifications)) state.notifications = [];
+          state.notifications = state.notifications.filter((n) =>
+            !String(n.id || '').startsWith('ann-') || activeIds.has(n.id));
+          state.announcements.slice(0, 10).forEach((a) => {
+            const id = 'ann-' + a.id;
+            if (!state.notifications.some((n) => n.id === id)) {
+              state.notifications.unshift({
+                id, title: 'Announcement: ' + a.title, desc: a.body, text: a.body,
+                time: a.created_at ? new Date(a.created_at).toLocaleDateString() : 'Just now',
+                unread: true
+              });
+            }
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          renderAnnouncements();
+          renderNotifications();
+        } catch (_) {
+          // Keep the last successful view during a temporary network failure.
+        } finally {
+          announcementRefreshInFlight = false;
+        }
+      }
+
       boot();
+      window.addEventListener('focus', syncGradingMarks);
+      setInterval(() => {
+        if (!document.hidden) syncGradingMarks();
+      }, 15000);
+      window.addEventListener('focus', refreshCloudAnnouncements);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshCloudAnnouncements();
+      });
+      setInterval(() => {
+        if (!document.hidden) refreshCloudAnnouncements();
+      }, 15000);
     })();
   </script>
 

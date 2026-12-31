@@ -307,8 +307,11 @@
   }
   async function deleteAnnouncement(id) {
     const sb = getClient();
-    if (!sb) return null;
-    await sb.from('announcements').delete().eq('id', id);
+    if (!sb) throw new Error('Cloud announcement service unavailable');
+    const { data, error } = await sb.from('announcements').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('Announcement was not deleted');
+    return data[0];
   }
 
   async function listEvents() {
@@ -457,9 +460,93 @@
     }
   }
 
+  // Published assessment results are shared through the marks table.
+  async function listMarks(usn) {
+    const sb = getClient();
+    if (!sb) throw new Error('Cloud results service unavailable');
+    let query = sb.from('marks').select('*').order('created_at', { ascending: false });
+    if (usn) query = query.eq('usn', String(usn).trim().toUpperCase());
+    const { data, error } = await query;
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function publishMarks(rows) {
+    const sb = getClient();
+    if (!sb) throw new Error('Cloud results service unavailable');
+    const records = [];
+    for (const row of rows) {
+      const usn = String(row.usn || '').trim().toUpperCase();
+      const subject = String(row.subject || '').trim().toUpperCase();
+      const assessment = String(row.assessment || '').trim();
+      const score = Number(row.score);
+      const max = Number(row.maxScore ?? row.max_score);
+      if (!usn || !subject || !assessment || row.score == null || row.score === '' ||
+          !Number.isFinite(score) || !Number.isFinite(max) || max <= 0 || score < 0 || score > max) {
+        throw new Error('Invalid USN, subject, assessment or marks');
+      }
+      records.push({
+        usn, subject, assessment, score, max_score: max,
+        student_name: String(row.studentName || row.student_name || ''),
+        subject_name: String(row.subjectName || row.subject_name || ''),
+        standing: String(row.standing || ''),
+        feedback: String(row.feedback || ''),
+        approved_by: String(row.approvedBy || row.approved_by || ''),
+        ai_assisted: Boolean(row.aiAssisted || row.ai_assisted),
+        file_name: String(row.fileName || ''),
+        file_path: ''
+      });
+    }
+    const keys = records.map(r => [r.usn, r.subject, r.assessment].join('|'));
+    if (new Set(keys).size !== keys.length) throw new Error('Duplicate student, subject and assessment in batch');
+    const { data: existing, error: lookupError } = await sb.from('marks')
+      .select('usn,subject,assessment,file_name,file_path').in('usn', [...new Set(records.map(r => r.usn))]);
+    if (lookupError) throw lookupError;
+    const oldFiles = new Map((existing || []).map(r => [[r.usn, r.subject, r.assessment].join('|'), r]));
+    records.forEach(r => {
+      const old = oldFiles.get([r.usn, r.subject, r.assessment].join('|'));
+      if (old) { r.file_name = old.file_name || ''; r.file_path = old.file_path || ''; }
+    });
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row.fileData || !row.fileName) continue;
+      const bytes = Uint8Array.from(atob(row.fileData), c => c.charCodeAt(0));
+      const safeName = String(row.fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = records[i].usn + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + safeName;
+      const { error } = await sb.storage.from('campus360-results').upload(path, bytes);
+      if (error) throw error;
+      records[i].file_path = path;
+      records[i].file_name = String(row.fileName);
+    }
+    const { data, error } = await sb.from('marks')
+      .upsert(records, { onConflict: 'usn,subject,assessment' }).select();
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function deleteMark(id) {
+    const sb = getClient();
+    if (!sb) throw new Error('Cloud results service unavailable');
+    const { data, error } = await sb.from('marks').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('Result was not deleted');
+  }
+
+  async function resultFileUrl(path) {
+    const sb = getClient();
+    if (!sb || !path) throw new Error('Result file unavailable');
+    const { data, error } = await sb.storage.from('campus360-results').createSignedUrl(path, 60);
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
   global.Campus360Supabase = {
     isConfigured,
     getClient,
+    listMarks,
+    publishMarks,
+    deleteMark,
+    resultFileUrl,
     signIn,
     signOut,
     getSessionProfile,

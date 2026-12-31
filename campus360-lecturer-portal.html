@@ -3996,17 +3996,25 @@
 
       window.deleteAnnouncement = async function deleteAnnouncement(id) {
         const target = state.announcements.find((a) => String(a.id) === String(id));
-        state.announcements = state.announcements.filter((a) => String(a.id) !== String(id));
-        saveLocalState();
-        renderAnnouncements();
+        if (!target) return;
         try {
-          await apiFetch(`/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          setApiStatus(true);
-        } catch (_) {
-          setApiStatus(false);
+          if (isSupabaseMode()) {
+            if (!window.Campus360Supabase || !window.Campus360Supabase.deleteAnnouncement) {
+              throw new Error('Cloud announcement service unavailable');
+            }
+            await window.Campus360Supabase.deleteAnnouncement(id);
+          } else {
+            await apiFetch(`/announcements/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          }
+          state.announcements = state.announcements.filter((a) => String(a.id) !== String(id));
+          saveLocalState();
+          renderAnnouncements();
+          logActivity(`Deleted announcement "${target.title}"`, 'Announcement Deleted', target.title);
+          showToast('Announcement deleted');
+        } catch (error) {
+          showToast('Could not delete announcement: ' + (error.message || 'Please try again'));
+          await loadAnnouncements();
         }
-        logActivity(`Deleted announcement "${target ? target.title : id}"`, 'Announcement Deleted', target ? target.title : '');
-        showToast('Announcement deleted');
       };
 
       window.postAnnouncement = async function postAnnouncement() {

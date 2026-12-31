@@ -307,8 +307,11 @@
   }
   async function deleteAnnouncement(id) {
     const sb = getClient();
-    if (!sb) return null;
-    await sb.from('announcements').delete().eq('id', id);
+    if (!sb) throw new Error('Cloud announcement service unavailable');
+    const { data, error } = await sb.from('announcements').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('Announcement was not deleted');
+    return data[0];
   }
 
   async function listEvents() {

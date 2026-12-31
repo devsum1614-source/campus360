@@ -3268,7 +3268,61 @@
         await Promise.all([syncSharedCampusData(), syncGradingMarks(), refreshQueriesFromServer()]);
       }
 
+      // Refresh cloud announcements while the student page is open.
+      let announcementRefreshInFlight = false;
+      async function refreshCloudAnnouncements() {
+        if (!isSupabaseMode() || !window.Campus360Supabase ||
+            !window.Campus360Supabase.listAnnouncements || announcementRefreshInFlight) return;
+        announcementRefreshInFlight = true;
+        try {
+          const rows = await window.Campus360Supabase.listAnnouncements();
+          if (!Array.isArray(rows)) return;
+          const dept = String(state.profile.program || '').trim().toLowerCase();
+          const csNames = ['computer science', 'cse', 'cs'];
+          state.announcements = rows.filter((a) => {
+            const target = String(a.target_section || 'All').trim().toLowerCase();
+            if (!target || target === 'all' || target === 'all departments') return true;
+            if (!dept) return false;
+            if (csNames.includes(target) && csNames.includes(dept)) return true;
+            return target === dept || target.includes(dept) || dept.includes(target);
+          }).map((a) => ({
+            id: a.id, title: a.title, category: a.category || 'circular',
+            target_section: a.target_section || 'All', body: a.body || a.message || '',
+            message: a.message || a.body || '', authority: a.authority || 'Campus360',
+            created_at: a.created_at || ''
+          }));
+          const activeIds = new Set(state.announcements.map((a) => 'ann-' + a.id));
+          if (!Array.isArray(state.notifications)) state.notifications = [];
+          state.notifications = state.notifications.filter((n) =>
+            !String(n.id || '').startsWith('ann-') || activeIds.has(n.id));
+          state.announcements.slice(0, 10).forEach((a) => {
+            const id = 'ann-' + a.id;
+            if (!state.notifications.some((n) => n.id === id)) {
+              state.notifications.unshift({
+                id, title: 'Announcement: ' + a.title, desc: a.body, text: a.body,
+                time: a.created_at ? new Date(a.created_at).toLocaleDateString() : 'Just now',
+                unread: true
+              });
+            }
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          renderAnnouncements();
+          renderNotifications();
+        } catch (_) {
+          // Keep the last successful view during a temporary network failure.
+        } finally {
+          announcementRefreshInFlight = false;
+        }
+      }
+
       boot();
+      window.addEventListener('focus', refreshCloudAnnouncements);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refreshCloudAnnouncements();
+      });
+      setInterval(() => {
+        if (!document.hidden) refreshCloudAnnouncements();
+      }, 15000);
     })();
   </script>
 
